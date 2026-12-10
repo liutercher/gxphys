@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>高中物理题库 · 智能组卷系统</title>
+<style>
+:root{
+  --ink:#17222e;--ink2:#5b6a7a;--line:#dfe5ec;--bg:#eef2f6;--card:#fff;
+  --brand:#1f4e79;--brand2:#2f6da8;--easy:#2f7d5b;--mid:#b17115;--hard:#a33a3a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased}
+
+/* ---------- 顶栏 ---------- */
+.topbar{position:sticky;top:0;z-index:60;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:10px 22px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#1f4e79,#3d82c0);color:#fff;display:grid;place-items:center;font-size:15px;font-weight:700}
+.brand b{font-size:15px;letter-spacing:.5px}
+.brand .sub{display:block;font-size:11px;color:var(--ink2);margin-top:2px;letter-spacing:.3px}
+.tabs{display:flex;gap:4px;margin-left:10px}
+.tab{border:0;background:transparent;padding:8px 15px;border-radius:8px;cursor:pointer;color:var(--ink2);font-size:14px;font-family:inherit;transition:.15s}
+.tab:hover{background:#f2f5f9}
+.tab.on{background:#e7eff7;color:var(--brand);font-weight:600}
+.top-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+
+/* ---------- 按钮 ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-family:inherit;transition:.15s;white-space:nowrap}
+.btn:hover{border-color:#b9c7d6;background:#f8fafc}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:#17405f}
+.btn.ghost{background:transparent}
+.btn.sm{padding:5px 10px;font-size:12px}
+.btn.lg{padding:11px 18px;font-size:14px;font-weight:600}
+.btn.danger{color:#a33a3a;border-color:#e6c6c6}
+.btn.danger:hover{background:#fbeeee}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ---------- 布局 ---------- */
+.wrap{max-width:1500px;margin:0 auto;padding:18px 20px 60px}
+.view{display:none}
+.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.card-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;margin:0 0 12px}
+.card-title::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--brand)}
+.card-title .hint{font-weight:400;font-size:12px;color:var(--ink2);margin-left:auto}
+
+.make-grid{display:grid;grid-template-columns:392px minmax(0,1fr);gap:18px;align-items:start}
+.col-config{position:sticky;top:74px}
+
+/* ---------- 表单 ---------- */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:12px;color:var(--ink2)}
+.field.full{grid-column:1/-1}
+input[type=text],input[type=number],select,textarea{font-family:inherit;font-size:13px;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#fff;outline:none;transition:.15s;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--brand2);box-shadow:0 0 0 3px rgba(47,109,168,.12)}
+textarea{resize:vertical;line-height:1.7}
+
+/* ---------- 配比表 ---------- */
+table.cfg{width:100%;border-collapse:collapse;font-size:13px}
+table.cfg th,table.cfg td{border-bottom:1px solid var(--line);padding:7px 4px;text-align:center}
+table.cfg th{font-size:12px;color:var(--ink2);font-weight:500;white-space:nowrap}
+table.cfg td:first-child{white-space:nowrap}
+table.cfg th:first-child,table.cfg td:first-child{text-align:left;padding-left:2px}
+table.cfg input[type=number]{width:56px;text-align:center;padding:5px 4px}
+table.cfg td.num input{border-color:#e3e9f0}
+table.cfg .lvl{font-size:11px;padding:2px 6px;border-radius:20px}
+table.cfg .fix{color:var(--ink2)}
+.sec-head{break-inside:avoid;break-after:avoid;page-break-inside:avoid;page-break-after:avoid}
+table.cfg tr.grp td{background:#f5f8fb;font-size:12px;color:var(--ink2);text-align:left;padding-left:4px}
+.q-pts{font-size:9.5pt;color:var(--ink2);margin-right:1mm}
+.cfg-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;font-size:13px;color:var(--ink2)}
+.cfg-foot b{font-size:18px;color:var(--brand);font-variant-numeric:tabular-nums}
+.cfg-foot .warn{color:#a33a3a;font-size:12px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.presets .lbl{font-size:12px;color:var(--ink2);align-self:center}
+
+/* ---------- 纸张 ---------- */
+.paper-wrap{}
+.paper{width:210mm;min-height:297mm;background:#fff;padding:16mm 15mm;margin:0 auto;box-shadow:0 6px 24px rgba(20,40,60,.13);font-family:"Noto Serif SC","Songti SC","SimSun",serif;font-size:10.5pt;line-height:1.75;color:#111}
+.paper-empty{display:grid;place-items:center;min-height:420px;color:#98a7b6;font-family:inherit;font-size:14px;text-align:center;line-height:2}
+.paper-empty .big{font-size:34px;color:#c8d5e0;margin-bottom:10px}
+
+.p-head{text-align:center;margin-bottom:14px}
+.p-title{font-size:16pt;font-weight:700;letter-spacing:1px;line-height:1.4}
+.p-subline{font-size:10.5pt;margin-top:6px}
+.p-info{display:flex;justify-content:space-between;font-size:10pt;margin-top:10px;padding-bottom:8px;border-bottom:1px solid #333}
+.p-note{font-size:9pt;color:#444;text-align:left;margin:8px 0 0;line-height:1.6}
+
+.sec{margin-top:14px}
+.sec-h{font-size:11pt;font-weight:700;margin:0 0 6px;line-height:1.6}
+.q{margin:9px 0;break-inside:avoid}
+.q-stem{text-align:justify}
+.q.imgq{display:flex;align-items:flex-start;gap:1.5mm;margin:10px 0}
+.q.imgq .q-no{flex:0 0 4.6mm;font-weight:700;margin:0;line-height:1.4}
+.q.imgq .q-no i{font-style:normal}
+img.q-img{display:block;height:auto;max-width:100%}
+.q-img-note{font-size:9pt;color:#666}
+.q-opts{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;margin:4px 0 0 1.6em;font-size:10.5pt}
+.q-opts.one{grid-template-columns:1fr}
+.q-opts.four{grid-template-columns:1fr 1fr 1fr 1fr}
+.opt{display:flex;gap:4px}
+.calc-space{height:62mm;border-bottom:0}
+.exp-space{height:32mm}
+.sub-q{margin:6px 0 0 1.6em}
+.ans-block{border:1px solid #d7c9c9;background:#fdf8f6;border-radius:4px;padding:6px 9px;margin:7px 0 0;font-size:9.5pt;line-height:1.65;break-inside:avoid}
+.ans-line{font-weight:700;color:#8d2f2f}
+.ans-line span{font-weight:400;color:#111}
+.ana{margin-top:3px;color:#333}
+.p-foot{margin-top:18px;text-align:center;font-size:9pt;color:#666}
+
+/* 打印 */
+@media print{
+  @page{size:A4;margin:16mm 14mm}
+  body{background:#fff}
+  .topbar,.col-config{display:none!important}
+  #view-bank,#view-help{display:none!important}
+  #view-make{display:block!important}
+  .wrap{padding:0;max-width:none}
+  .make-grid{display:block}
+  .paper{width:auto;min-height:auto;padding:0;box-shadow:none;margin:0;font-size:10.5pt}
+  .q,.ans-block,.sec-h{break-inside:avoid}
+  .q.imgq{break-inside:avoid}
+  img.q-img{break-inside:avoid}
+}
+
+/* ---------- 题库 ---------- */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.toolbar select,.toolbar input[type=text]{width:auto;min-width:120px}
+.toolbar .grow{flex:1;min-width:180px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#f4f7fa;border:1px solid var(--line);border-radius:20px;padding:4px 11px;font-size:12px;color:var(--ink2)}
+.chip b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.badge{font-size:11px;padding:2px 8px;border-radius:20px;border:1px solid transparent;white-space:nowrap}
+.b-single{background:#e8f0f8;color:#1f4e79;border-color:#cfe0ee}
+.b-multi{background:#eaf3ec;color:#2f6b45;border-color:#d2e4d8}
+.b-exp{background:#fdf1e4;color:#8a5a12;border-color:#efdcc0}
+.b-calc{background:#f6ebf1;color:#7a3055;border-color:#e6d2de}
+.l-easy{background:#e9f4ee;color:#2f7d5b;border-color:#d2e8dc}
+.l-mid{background:#fbf3e2;color:#96600f;border-color:#efdfbc}
+.l-hard{background:#fbecec;color:#a33a3a;border-color:#eed0d0}
+
+.q-row{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:9px;background:#fff;transition:.15s}
+.q-row:hover{border-color:#c3d3e3;box-shadow:0 2px 10px rgba(31,78,121,.06)}
+.q-row .meta{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:5px}
+.q-row .meta .idx{font-size:12px;color:#98a7b6;font-variant-numeric:tabular-nums}
+.q-row .txt{font-size:13px;line-height:1.7;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.q-row .ops{margin-top:5px;font-size:12px;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.q-row .acts{display:flex;gap:8px;margin-top:7px}
+
+.edit-panel{border:2px solid var(--brand2);border-radius:12px;padding:16px 18px;background:#fbfdff;margin-bottom:16px;display:none}
+.edit-panel.on{display:block}
+.edit-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}
+.edit-grid .full{grid-column:1/-1}
+.edit-grid .half{grid-column:span 2}
+.edit-acts{display:flex;gap:10px;margin-top:12px}
+
+/* ---------- 说明 ---------- */
+.doc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 26px;line-height:1.9;max-width:900px}
+.doc h2{font-size:18px;margin:0 0 14px}
+.doc h3{font-size:15px;margin:20px 0 8px;color:var(--brand)}
+.doc p,.doc li{font-size:13.5px;color:#33414f}
+.doc code{background:#f2f5f9;padding:2px 6px;border-radius:4px;font-size:12px;color:#1f4e79}
+@media (max-width:1180px){
+  .make-grid{grid-template-columns:1fr}
+  .col-config{position:static}
+  .paper{width:100%;padding:20px}
+  .edit-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:640px){
+  .paper{font-size:10pt;padding:14px}
+  .q-opts{grid-template-columns:1fr}
+  .edit-grid{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+}
+
+/* ---------- 投影讲课：16:9 幻灯片 ---------- */
+#view-slide{padding:0}
+.slide-bar{position:sticky;top:62px;z-index:9;display:flex;align-items:center;gap:7px;flex-wrap:nowrap;overflow-x:auto;
+  padding:9px 16px;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(16,32,56,.06)}
+.slide-bar .btn.sm{padding:6px 11px;font-size:12.5px;white-space:nowrap}
+.slide-bar .s-pos{font:600 13px/1 ui-monospace,SFMono-Regular,monospace;color:#33475b;min-width:60px;text-align:center}
+.slide-bar .s-sp{flex:1}
+.slide-bar select{height:30px;border:1px solid #d6dee8;border-radius:7px;padding:0 6px;font-size:12px;background:#fff;color:#26364a;max-width:150px}
+.slide-bar .on{background:#e8f1fb;border-color:#93b8e0;color:#12406b}
+.stage-wrap{position:relative;background:#0d1522;padding:14px;display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 168px)}
+.stage{position:relative;width:min(100%, calc((100vh - 168px) * 16 / 9));aspect-ratio:16/9;background:#fff;border-radius:8px;
+  overflow:hidden;box-shadow:0 12px 44px rgba(0,0,0,.5);container-type:inline-size}
+.stage-wrap:fullscreen{background:#05080d;padding:0}
+.stage-wrap:fullscreen .stage{width:min(100vw, calc(100vh * 16 / 9));max-width:none;border-radius:0;box-shadow:none}
+.fs-bar{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:none;align-items:center;gap:8px;
+  padding:9px 14px;background:rgba(13,21,34,.82);border:1px solid rgba(255,255,255,.12);border-radius:13px;
+  box-shadow:0 8px 26px rgba(0,0,0,.45);z-index:30;backdrop-filter:blur(6px)}
+.stage-wrap:fullscreen .fs-bar{display:flex}
+.stage-wrap:fullscreen .s-foot{visibility:hidden}
+.fs-bar button{font:600 15px/1 inherit;color:#e8f0f8;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);
+  border-radius:9px;padding:10px 15px;cursor:pointer;white-space:nowrap;transition:.15s}
+.fs-bar button:hover{background:rgba(255,255,255,.26)}
+.fs-bar button.on{background:#2b6cb0;border-color:#4a90d6;color:#fff}
+.fs-bar button.acc{background:rgba(43,108,176,.85);border-color:#4a90d6}
+.fs-pos{font:600 14px/1 ui-monospace,SFMono-Regular,monospace;color:#c3d2e2;padding:0 6px;min-width:52px;text-align:center}
+.stage:fullscreen{border-radius:0;width:100vw;height:100vh;max-width:none;aspect-ratio:auto}
+
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;padding:2.2cqw 3cqw 1.4cqw}
+.slide-top{flex:0 0 auto;display:flex;align-items:baseline;gap:1.4cqw;padding-bottom:1cqw;border-bottom:.11cqw solid #e6ecf4}
+.s-no{font-size:2.7cqw;font-weight:800;color:#12406b;letter-spacing:.02em}
+.s-meta{font-size:1.55cqw;color:#71869c}
+.s-tags{margin-left:auto;display:flex;gap:.7cqw}
+.s-tag{font-size:1.35cqw;padding:.35cqw .95cqw;border-radius:.5cqw;background:#eef4fb;color:#2b6cb0;white-space:nowrap}
+.s-body{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto;padding:1.2cqw 0}
+.s-body img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+.s-body.text{align-items:flex-start;justify-content:flex-start;flex-direction:column;gap:1.4cqw}
+.stem{font-size:2.05cqw;line-height:1.8;color:#13202f}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:.9cqw 2.4cqw;width:100%;font-size:1.85cqw;line-height:1.6;color:#1b2a3c}
+.opt b{color:#2b6cb0;margin-right:.45cqw}
+.ansbox{flex:0 0 auto;margin-top:1cqw;padding:1.1cqw 1.5cqw;border:.15cqw solid #f1d8c9;background:#fffaf6;
+  border-radius:.8cqw;max-height:46%;overflow:auto}
+.ansbox .at{font-size:1.45cqw;font-weight:700;color:#b45309;margin-bottom:.7cqw}
+.ansbox img{max-width:100%;max-height:30cqw}
+.ansbox .txt{font-size:1.55cqw;line-height:1.8;color:#22344a;white-space:pre-wrap}
+.s-foot{flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;font-size:1.25cqw;color:#9aabbf;padding-top:.6cqw}
+.prog{position:absolute;left:0;right:0;bottom:0;height:.45cqw;background:#eef2f7}
+.prog i{display:block;height:100%;background:#2b6cb0;transition:width .22s ease}
+.s-none{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2cqw;color:#4a5f77;font-size:2cqw;text-align:center}
+.s-none .nbtn{font-size:1.7cqw;padding:1cqw 2.4cqw;border-radius:.8cqw;border:.15cqw solid #93b8e0;background:#f3f8ff;color:#12406b;cursor:pointer}
+</style>
+</head>
+<body>
+
+<div class="topbar no-print">
+  <div class="brand">
+    <div class="logo">物</div>
+    <div><b>高中物理题库 · 智能组卷</b><span class="sub">荔浦中学 · 一轮复习 / 课时检测</span></div>
+  </div>
+  <nav class="tabs">
+    <button class="tab on" data-view="make">智能组卷</button>
+    <button class="tab" data-view="slide">投影讲课</button>
+    <button class="tab" data-view="bank">题库管理</button>
+    <button class="tab" data-view="help">使用说明</button>
+  </nav>
+  <div class="top-actions">
+    <span class="chip" id="topStat">题库 0 题</span>
+    <button class="btn ghost sm" id="btnPrint">打印当前卷</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ===================== 组卷 ===================== -->
+  <div class="view on" id="view-make">
+    <div class="make-grid">
+
+      <div class="col-config no-print">
+        <div class="card">
+          <div class="card-title">卷面信息<span class="hint">点击文字可直接修改</span></div>
+          <div class="form-grid">
+            <div class="field full"><label>试卷标题</label><input type="text" id="i-title" value="2027届高三物理一轮复习单元检测"></div>
+            <div class="field"><label>学校</label><input type="text" id="i-school" value="荔浦中学"></div>
+            <div class="field"><label>科目</label><input type="text" id="i-subject" value="物理"></div>
+            <div class="field"><label>考试时长（分钟）</label><input type="text" id="i-time" value="75"></div>
+            <div class="field"><label>命题人</label><input type="text" id="i-teacher" value="物理备课组"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">试卷结构<span class="hint">勾选=出题，可改分值</span></div>
+          <table class="cfg">
+            <thead><tr><th>题号</th><th>题型</th><th>难度</th><th>分值</th><th>出题</th></tr></thead>
+            <tbody id="cfgBody"></tbody>
+          </table>
+          <div class="cfg-foot">
+            <span>合计：<b id="f-total">0</b> 分</span>
+            <span>共 <b id="f-count" style="font-size:15px">0</b> 题</span>
+            <span class="warn" id="f-warn"></span>
+          </div>
+          <div class="presets">
+            <span class="lbl">一键套用：</span>
+            <button class="btn sm" data-preset="p100">完整15题卷</button>
+            <button class="btn sm" data-preset="basic">只考基础卷</button>
+            <button class="btn sm" data-preset="hard">拔高冲刺卷</button>
+            <button class="btn sm ghost" data-preset="clear">清空</button>
+          </div>
+          <div class="presets" id="srcFilter" style="border-top:none;padding-top:0;margin-top:8px"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:14px">
+          <button class="btn primary lg" id="btnGen" style="width:100%">🎲 随机生成试卷</button>
+          <div style="display:flex;gap:8px;margin-top:10px;align-items:center;justify-content:space-between">
+            <button class="btn" id="btnRegen" disabled>换一批</button>
+            <label style="font-size:12px;color:var(--ink2);display:flex;gap:6px;align-items:center;cursor:pointer">
+              <input type="checkbox" id="chkAns"> 预览时显示答案
+            </label>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button class="btn" id="btnModeStudent" style="flex:1">学生卷</button>
+            <button class="btn" id="btnModeTeacher" style="flex:1">教师答案卷</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-paper">
+        <div class="paper" id="paper">
+          <div class="paper-empty">
+            <div>
+              <div class="big">◻</div>
+              <div>左侧勾选要出的题位，点击「随机生成试卷」</div>
+              <div>生成后可一键打印学生卷 / 教师答案卷</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================== 题库 ===================== -->
+  <div class="view" id="view-bank">
+    <div class="card">
+      <div class="card-title">题库管理</div>
+      <div class="toolbar">
+        <select id="f-type"><option value="">全部题型</option></select>
+        <select id="f-level"><option value="">全部难度</option><option value="1">基础</option><option value="2">中档</option><option value="3">拔高</option></select>
+        <select id="f-src"><option value="">全部来源</option></select>
+        <input type="text" class="grow" id="f-kw" placeholder="搜索题干 / 知识点关键词">
+        <button class="btn primary" id="btnNew">＋ 新增题目</button>
+        <button class="btn" id="btnExport">导出 JSON</button>
+        <button class="btn" id="btnImport">导入 JSON</button>
+        <input type="file" id="fileImport" accept=".json,application/json" style="display:none">
+        <button class="btn danger" id="btnReset">恢复示例题库</button>
+      </div>
+      <div class="chips" id="stats"></div>
+
+      <div class="edit-panel" id="editPanel">
+        <div class="card-title" id="editTitle" style="margin-bottom:10px">新增题目</div>
+        <div class="edit-grid">
+          <div class="field"><label>题型</label><select id="e-type"><option value="single">单项选择题</option><option value="multi">多项选择题</option><option value="exp">实验题</option><option value="calc">计算/解答题</option></select></div>
+          <div class="field"><label>难度</label><select id="e-level"><option value="1">基础</option><option value="2">中档</option><option value="3">拔高</option></select></div>
+          <div class="field"><label>知识点</label><input type="text" id="e-topic" placeholder="如：牛顿运动定律"></div>
+          <div class="field"><label>默认分值</label><input type="number" id="e-score" value="4" min="0" step="0.5"></div>
+          <div class="field full"><label>题干（支持 &lt;sub&gt; &lt;sup&gt; 上下标；若为原题截图可留空）</label><textarea id="e-stem" rows="4" placeholder="题目正文…"></textarea></div>
+          <div class="field full"><label>原题图片路径（留空则为文字题，如 images/guilin1m/ym01.png）</label><input type="text" id="e-img" placeholder="images/…/xx.png"></div>
+          <div class="field full"><label>选项（每行一个，仅选择题填写；不需要写 A/B/C/D）</label><textarea id="e-opts" rows="4" placeholder="第一行是 A 选项&#10;第二行是 B 选项…"></textarea></div>
+          <div class="field full"><label>答案（单选填 C，多选填 ABD，实验/计算填结论）</label><textarea id="e-ans" rows="2"></textarea></div>
+          <div class="field full"><label>解析</label><textarea id="e-ana" rows="3"></textarea></div>
+        </div>
+        <div class="edit-acts">
+          <button class="btn primary" id="btnSave">保存</button>
+          <button class="btn ghost" id="btnCancel">取消</button>
+          <span style="align-self:center;font-size:12px;color:var(--ink2)" id="editTip"></span>
+        </div>
+      </div>
+
+      <div id="qList"></div>
+    </div>
+  </div>
+
+  <!-- ===================== 投影讲课（16:9） ===================== -->
+  <div class="view" id="view-slide">
+    <div class="slide-bar no-print">
+      <button class="btn sm" id="sPrev">◀ 上一题</button>
+      <button class="btn sm primary" id="sNext">下一题 ▶</button>
+      <span class="s-pos" id="sPos">0 / 0</span>
+      <select id="sPick"></select>
+      <span class="s-sp"></span>
+      <button class="btn sm" id="sAns">答案（A）</button>
+      <button class="btn sm" id="sZoomIn">放大 +</button>
+      <button class="btn sm" id="sZoomOut">缩小 −</button>
+      <button class="btn sm" id="sFull">全屏（F）</button>
+      <button class="btn sm ghost" id="sRebuild">按当前设置重抽一套</button>
+    </div>
+    <div class="stage-wrap">
+      <div class="stage" id="stage">
+        <div class="s-none">
+          <div>还没有可投影的题目</div>
+          <div style="font-size:1.5cqw;color:#7d90a7">先在「智能组卷」里生成一套试卷，或点下面的按钮直接抽一套</div>
+          <button class="nbtn" id="sMake">随机抽一套试卷来投影</button>
+        </div>
+      </div>
+      <div class="fs-bar no-print" id="fsBar">
+        <button id="fsPrev">◀ 上一题</button>
+        <span class="fs-pos" id="fsPos">1 / 15</span>
+        <button id="fsNext" class="acc">下一题 ▶</button>
+        <button id="fsAns">显示答案</button>
+        <button id="fsZoomIn">放大</button>
+        <button id="fsZoomOut">缩小</button>
+        <button id="fsExit">退出全屏</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== 说明 ===================== -->
+  <div class="view" id="view-help">
+    <div class="doc">
+      <h2>使用说明</h2>
+      <h3>一、试卷结构与组卷流程</h3>
+      <p>卷面只分两大题：一、选择题（1—10 题，共 46 分），二、非选择题（11—15 题，共 54 分）。15 个题位的题型与难度固定：单选 1—4 基础、5—6 中档、7 拔高（每题 4 分）；多选 8 基础、9 中档、10 拔高（每题 6 分）；实验 11 基础、12 拔高；计算 13 基础、14 中档、15 拔高。实验题与计算题的分值可在结构表里直接改写，单选、多选分值固定不可改，改动后选非选择题的分值会自动列在大题标题下。</p>
+      <p>结构表里勾选哪个题位就出哪个题位，取消勾选即不出（题号会自动连续重排）；右侧实时显示总分与题数。点「随机生成试卷」从题库随机抽题，「换一批」重新随机。三个快捷键：完整 15 题卷（100 分）、只考基础卷（1—4、8、9、11、13）、拔高冲刺卷（5—7、10、12、14、15）。</p>
+      <h3>二、两个版本</h3>
+      <p>「学生卷」只含题目与答题空间；「教师答案卷」在每题下方附答案与解析。两个版本都按 A4 排版，浏览器打印时请在打印设置中选择「A4」「纵向」「边距：默认」，并在「更多设置」里把「页眉页脚」关掉，得到的卷面和校本试卷一致。</p>
+      <h3>三、真题题库（原题截图）</h3>
+      <p>题库中另有 45 道真题，来自本校「试卷原卷」文件夹的三套试卷：2026 广西卷（15 题，答案与解析齐全）、桂林一模（15 题，选择题答案取自原卷标注，13—15 题附结果）、2026 高三一调（15 题，原卷未附答案，教师卷显示「请教师补注」）。这些题目保留原卷截图（含图、含公式），入库时已擦除原题号，出卷时由系统统一重新编号，并按同一物理比例缩放到 A4 版面。</p>
+      <p>在结构表下方的「题库来源」里勾选来源，可以只用示例题、只用某一套真题，或混合抽题。图片存放在 <code>images/</code> 下（gx2026 广西卷、guilin1m 桂林一模、survey3 高三一调、gx2024/gx2025 往年广西卷、asm3 三年分类汇编、exp10 十年实验专题、daily 平时自编卷），移动 HTML 时请连这个文件夹一起移动，否则图片题会显示不出来。</p>
+      <p>「平时自编卷」已入库三套共 40 题：<b>27届晚训（一）</b>（10 题，全选择题）、<b>高三训练九</b>（15 题，含 2 道实验、3 道计算）、<b>高三物理六</b>（15 题，解析版内嵌答案）。同样是原卷截图 + 答案解析截图，题号已擦除、按同一物理比例缩放到 A4。</p>
+      <h3>四、题库维护</h3>
+      <p>题库会自动保存在本机浏览器中（localStorage），换电脑或清理浏览器数据前，请先点「导出 JSON」备份。后续把 Word/PDF 试卷解析入库时，可以直接粘贴题目，也可以导入 JSON 批量添加。</p>
+      <p>题目字段：题型（单选 / 多选 / 实验 / 计算）、难度（基础 / 中档 / 拔高）、知识点、题干、选项、答案、解析、默认分值。题干支持 <code>&lt;sub&gt;</code> <code>&lt;sup&gt;</code> 表示上下标，例如 <code>v&lt;sub&gt;0&lt;/sub&gt;</code>。</p>
+      <h3>五、投影讲课（16:9）</h3>
+      <p>「投影讲课」把当前试卷逐题铺成 16:9 幻灯片，供课堂投屏使用。切到该页签时自动加载最近一次生成的试卷；如果还没有试卷，点画面中间的按钮随机抽一套，或先在「智能组卷」里生成。</p>
+      <p>操作：<b>◀ 上一题 / 下一题 ▶</b> 切题，也可以用键盘 <code>←</code> <code>→</code> 或空格、<code>PageUp</code>/<code>PageDown</code>；<code>A</code> 或「答案」按钮在原题下方展开答案与解析（再按一次收起）；<code>F</code> 或「全屏」进入全屏投屏（<code>Esc</code> 退出）；<code>+</code> / <code>-</code> 缩放题目图片，图片也可双击在原始大小与 1.6 倍之间切换。两个题位之间切换时缩放倍数保持不变。</p>
+      <p>进入全屏后，画面底部会浮出一条控制条：<b>上一题 / 下一题 / 显示答案 / 放大 / 缩小 / 退出全屏</b>，都能直接用鼠标或翻页笔点击，不必记快捷键；题号显示在控制条中间，随时知道讲到第几题。</p>
+      <p>左上角的下拉框可以直接跳转到任意一题；右下角显示「当前题 / 总题数」，底部细蓝条是进度。字号随投影窗口自动缩放，题目截图按高度自适应，不需要手动排版。</p>
+      <h3>六、提示</h3>
+      <p>如果某一档题目数量不够，系统会自动抽取该档全部题目并在页面提示，不会重复出同一道题。示例题库覆盖力学、电磁学、热学、光学与近代物理的基础题型，可以直接用于试跑流程。</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+'use strict';
+
+var LS_KEY = 'lps_phys_bank_v8';
+var TYPES = [
+  {k:'single', name:'单项选择题', cn:'一'},
+  {k:'multi',  name:'多项选择题', cn:'二'},
+  {k:'exp',    name:'实验题',       cn:'三'},
+  {k:'calc',   name:'计算题',       cn:'四'}
+];
+var TYPE_NAME = {single:'单项选择题', multi:'多项选择题', exp:'实验题', calc:'计算/解答题'};
+var TYPE_SHORT = {single:'单选', multi:'多选', exp:'实验', calc:'计算'};
+var LEVEL_NAME = {1:'基础', 2:'中档', 3:'拔高'};
+
+/* ================= 示例题库 ================= */
+function seedBank(){
+  var A = [];
+  function add(type, level, topic, stem, opts, ans, ana, score, src){
+    A.push({id:'q'+A.length+'_'+Math.random().toString(36).slice(2,6), type:type, level:level, topic:topic, stem:stem, options:opts||[], answer:ans, analysis:ana, score:score, source:src||'示例'});
+  }
+
+  /* ---- 单选·基础 ---- */
+  add('single',1,'质点与参考系','下列关于质点的说法中，正确的是（　　）',
+   ['体积很小的物体一定可以看作质点','质量很小的物体一定可以看作质点','研究地球绕太阳公转时，可以把地球看作质点','研究地球自转时，可以把地球看作质点'],
+   'C','能否把物体看作质点，取决于物体的大小和形状对所研究问题的影响是否可以忽略，与物体的体积、质量大小没有必然关系。研究地球公转时，地球直径远小于公转轨道半径，可以看作质点；研究自转时，地球上各点运动情况不同，不能看作质点。',4);
+
+  add('single',1,'平均速度','一物体沿直线运动，若它在前一半位移内的平均速度为 4 m/s，后一半位移内的平均速度为 6 m/s，则全程的平均速度为（　　）',
+   ['4.0 m/s','4.8 m/s','5.0 m/s','5.2 m/s'],
+   'B','设总位移为 2x。前一半位移用时 t₁ = x/4，后一半位移用时 t₂ = x/6，全程平均速度 v = 2x/(t₁+t₂) = 2/(1/4+1/6) = 4.8 m/s。平均速度不是速度的算术平均值 5 m/s。',4);
+
+  add('single',1,'力的平衡','重为 20 N 的物体静置于水平地面上，用 15 N 的力竖直向上拉物体，物体仍保持静止，则物体对地面的压力大小为（　　）',
+   ['5 N','15 N','20 N','35 N'],
+   'A','对物体受力分析，竖直方向受重力 G、向上的拉力 F 和地面的支持力 N。由平衡条件 N = G − F = 20 N − 15 N = 5 N。由牛顿第三定律，物体对地面的压力与支持力等大，为 5 N。',4);
+
+  add('single',1,'电场强度','关于电场强度 E = F/q，下列说法正确的是（　　）',
+   ['E 与试探电荷所受的力 F 成正比','E 与试探电荷的电荷量 q 成反比','E 由场源电荷及该点位置决定，与试探电荷无关','若试探电荷的电荷量变为 2q，则该点场强变为原来的一半'],
+   'C','E = F/q 是电场强度的定义式。E 是电场本身的性质，由场源电荷和该点在电场中的位置决定；F 随 q 成比例变化，比值 F/q 不变，故不能说 E 与 F 成正比或与 q 成反比。',4);
+
+  add('single',1,'电功率','一只标有“220 V　100 W”的灯泡正常发光时，通过它的电流约为（　　）',
+   ['0.22 A','0.45 A','2.2 A','4.5 A'],
+   'B','灯泡正常发光时 P = UI，I = P/U = 100 W / 220 V ≈ 0.45 A，此时灯丝电阻 R = U²/P = 484 Ω。',4);
+
+  add('single',1,'分子热运动','关于分子热运动，下列说法正确的是（　　）',
+   ['温度越高，分子的平均动能越大','0 ℃ 时分子停止热运动','布朗运动就是液体分子的运动','分子间斥力随分子间距离的增大而增大'],
+   'A','温度是分子平均动能的标志，温度越高分子平均动能越大；热运动永不停止，0 ℃ 时分子仍在运动；布朗运动是悬浮微粒的无规则运动，反映了液体分子的无规则运动，但不是分子本身的运动；分子间引力和斥力都随距离增大而减小。',4);
+
+  add('single',1,'自由落体','物体从静止开始自由下落（g 取 10 m/s²），第 3 s 末的速度大小为（　　）',
+   ['15 m/s','20 m/s','30 m/s','45 m/s'],
+   'C','v = gt = 10 × 3 m/s = 30 m/s。注意第 3 s 内下落的高度是 25 m，3 s 内总高度是 45 m，不要与速度混淆。',4);
+
+  /* ---- 单选·中档 ---- */
+  add('single',2,'平抛运动','将一小球从 20 m 高处沿水平方向以 10 m/s 的速度抛出（g 取 10 m/s²，不计空气阻力），小球落地所用时间和水平位移分别为（　　）',
+   ['1 s，10 m','2 s，10 m','2 s，20 m','4 s，40 m'],
+   'C','竖直方向自由落体：h = ½gt²，t = √(2h/g) = √(2×20/10) = 2 s；水平方向匀速：x = v₀t = 10 × 2 m = 20 m。',4);
+
+  add('single',2,'牛顿第二定律','质量为 2 kg 的物体放在水平面上，受到 10 N 的水平拉力作用，物体与水平面间的动摩擦因数为 0.2（g 取 10 m/s²），则物体的加速度大小为（　　）',
+   ['1 m/s²','2 m/s²','3 m/s²','4 m/s²'],
+   'C','滑动摩擦力 f = μmg = 0.2 × 2 × 10 N = 4 N。由牛顿第二定律 a = (F − f)/m = (10 − 4)/2 m/s² = 3 m/s²。',4);
+
+  add('single',2,'斜面运动','物体从倾角为 30° 的光滑斜面顶端由静止下滑，其加速度大小为（g 取 10 m/s²）（　　）',
+   ['2.5 m/s²','5 m/s²','8.7 m/s²','10 m/s²'],
+   'B','光滑斜面上物体只受重力和支持力，沿斜面方向合力为 mg sin θ，a = g sin 30° = 10 × 0.5 m/s² = 5 m/s²。',4);
+
+  add('single',2,'交变电流','某交流电压的瞬时值表达式为 u = 311 sin 100πt (V)，则该交流电压的有效值和频率分别为（　　）',
+   ['311 V，50 Hz','220 V，50 Hz','220 V，100 Hz','311 V，100 Hz'],
+   'B','由 u = Uₘ sin ωt 知最大值 Uₘ = 311 V，有效值 U = Uₘ/√2 ≈ 220 V；ω = 100π rad/s，f = ω/2π = 50 Hz。',4);
+
+  add('single',2,'变压器','理想变压器原线圈 1000 匝，副线圈 200 匝，原线圈两端加 220 V 交流电压，则副线圈两端电压为（　　）',
+   ['11 V','44 V','110 V','880 V'],
+   'B','理想变压器 U₁/U₂ = n₁/n₂，U₂ = U₁·n₂/n₁ = 220 × 200/1000 V = 44 V，为降压变压器。',4);
+
+  add('single',2,'光的全反射','光从折射率 n = 1.5 的玻璃射向空气，已知 sin 41.8° ≈ 0.667，当入射角为 45° 时（　　）',
+   ['能发生全反射，因为 45° 大于临界角','不能发生全反射，因为 45° 小于临界角','能否全反射取决于玻璃的厚度','折射光线与反射光线同时存在'],
+   'A','全反射临界角满足 sin C = 1/n = 1/1.5 ≈ 0.667，C ≈ 41.8°。入射角 45° > 41.8°，发生全反射，折射光线消失，只有反射光线。',4);
+
+  add('single',2,'电容器','平行板电容器充电后与电源断开，然后将两极板间距离增大，则板间匀强电场的场强将（　　）',
+   ['增大','减小','不变','无法确定'],
+   'C','断开电源后极板电荷量 Q 不变。C = εS/(4πkd) 随 d 增大而减小，U = Q/C 增大；而 E = U/d = Q/(Cd) = 4πkQ/(εS)，与 d 无关，故场强不变。',4);
+
+  /* ---- 单选·拔高 ---- */
+  add('single',3,'双星系统','两颗星组成双星系统，质量分别为 m₁、m₂，两星中心间距离为 L，它们绕连线上某点做匀速圆周运动，则双星系统的运行周期为（　　）',
+   ['2π√(L³/(G(m₁+m₂)))','2π√(L³/(Gm₁))','2π√(L³/(Gm₂))','√(L³/(G(m₁+m₂)))'],
+   'A','双星靠相互间的万有引力提供向心力，角速度与周期相同。对 m₁：Gm₁m₂/L² = m₁ω²r₁；对 m₂：Gm₁m₂/L² = m₂ω²r₂。两式相加得 G(m₁+m₂)/L² = ω²L，ω = √[G(m₁+m₂)/L³]，T = 2π/ω = 2π√(L³/[G(m₁+m₂)])。',4);
+
+  add('single',3,'电磁感应','长 0.4 m 的导体棒垂直放在磁感应强度 B = 0.5 T 的匀强磁场中，以 2 m/s 的速度沿垂直于磁场方向匀速运动，回路总电阻 R = 0.2 Ω，其余电阻不计。为维持导体棒匀速运动所需的外力大小为（　　）',
+   ['0.2 N','0.4 N','0.8 N','1.6 N'],
+   'B','感应电动势 E = BLv = 0.5 × 0.4 × 2 V = 0.4 V，感应电流 I = E/R = 2 A，安培力 F = BIL = 0.5 × 2 × 0.4 N = 0.4 N。匀速运动时外力与安培力平衡，外力为 0.4 N。',4);
+
+  add('single',3,'带电粒子在磁场中运动','质量为 m、电荷量为 q 的粒子从静止开始经电压为 U 的电场加速后，垂直进入磁感应强度为 B 的匀强磁场做匀速圆周运动，其轨道半径为（　　）',
+   ['(1/B)√(2mU/q)','B√(2mU/q)','(1/B)√(mU/q)','√(2mUq)/B'],
+   'A','加速过程 qU = ½mv²，得 v = √(2qU/m)；磁场中 qvB = mv²/r，得 r = mv/(qB) = (1/B)√(2mU/q)。',4);
+
+  add('single',3,'竖直上抛','以 20 m/s 的初速度竖直向上抛出一个小球（g 取 10 m/s²，不计空气阻力），抛出后第 3 s 末小球（　　）',
+   ['位于抛出点上方 15 m 处，速度方向向下','位于抛出点上方 15 m 处，速度方向向上','位于抛出点上方 5 m 处，速度方向向下','恰位于最高点，速度为零'],
+   'A','取向上为正，v = v₀ − gt = 20 − 30 = −10 m/s，速度大小 10 m/s、方向向下；h = v₀t − ½gt² = 20 × 3 − 5 × 9 = 15 m，位于抛出点上方 15 m。最高点在 t = 2 s 时到达。',4);
+
+  add('single',3,'简谐运动','一弹簧振子做简谐运动，振幅为 A，周期为 T。振子从平衡位置运动到位移为 A/2 处所需要的最短时间为（　　）',
+   ['T/12','T/8','T/6','T/4'],
+   'A','从平衡位置开始计时，x = A sin(2πt/T)。令 x = A/2，得 sin(2πt/T) = 1/2，2πt/T = π/6，t = T/12。从平衡位置到最大位移需 T/4，到 A/2 处不是 T/8。',4);
+
+  /* ---- 多选·基础 ---- */
+  add('multi',1,'匀速圆周运动','关于匀速圆周运动，下列说法正确的是（　　）',
+   ['速度的大小保持不变','加速度的方向始终指向圆心','物体所受的合外力为零','它是一种匀变速运动'],
+   'AB','匀速圆周运动速度大小不变、方向时刻改变；向心加速度始终指向圆心；合外力提供向心力，不为零；加速度方向不断变化，故不是匀变速运动。',6);
+
+  add('multi',1,'功和能','关于功和能，下列说法正确的是（　　）',
+   ['合外力对物体做的功等于物体动能的变化','重力做功与路径无关，只与初、末位置的高度差有关','摩擦力一定做负功','静摩擦力可以对物体做正功'],
+   'ABD','由动能定理，合外力做功等于动能变化，A 正确；重力做功只与高度差有关，B 正确；摩擦力可以做正功，如传送带带动物体加速时静摩擦力做正功，C 错误、D 正确。',6);
+
+  add('multi',1,'电场线与电势','关于电场线和电势，下列说法正确的是（　　）',
+   ['电场线越密的地方，电场强度越大','沿电场线方向电势逐渐降低','电场强度为零的地方，电势一定为零','正电荷在电势越高的位置电势能越大'],
+   'ABD','电场线疏密表示场强大小，A 正确；沿电场线方向电势降低，B 正确；场强与电势无必然联系，如等量同种点电荷连线中点场强为零而电势不为零，C 错误；由 Eₚ = qφ，正电荷在电势高处电势能大，D 正确。',6);
+
+  /* ---- 多选·中档 ---- */
+  add('multi',2,'机械波','关于简谐横波的传播，下列说法正确的是（　　）',
+   ['波传播的是振动形式和能量','介质中的质点随波一起向前迁移','波的频率由波源决定','波在介质中的传播速度由介质本身决定'],
+   'ACD','机械波传播振动形式和能量，介质质点只在平衡位置附近振动，不随波迁移，B 错误；频率由波源决定，C 正确；波速由介质决定，D 正确。',6);
+
+  add('multi',2,'理想变压器','关于理想变压器，下列说法正确的是（　　）',
+   ['可以改变交流电压','可以改变交流电的频率','输入功率等于输出功率','原、副线圈中的电流之比等于匝数之比的反比'],
+   'ACD','变压器通过电磁感应改变电压，不改变频率，B 错误；理想变压器无能量损失，P入 = P出，C 正确；由 U₁/U₂ = n₁/n₂ 及 I₁U₁ = I₂U₂ 得 I₁/I₂ = n₂/n₁，D 正确。',6);
+
+  add('multi',2,'串并联电路','两个阻值均为 10 Ω 的电阻 R₁、R₂，先后串联和并联后接在电压为 10 V 的电源上（电源内阻不计），下列说法正确的是（　　）',
+   ['串联时总电阻为 20 Ω','并联时总电阻为 5 Ω','串联时电路的总功率为 10 W','并联时电路的总功率为 20 W'],
+   'ABD','串联总电阻 R = 20 Ω，总功率 P = U²/R = 100/20 W = 5 W，C 错误；并联总电阻 R = 5 Ω，总功率 P = 100/5 W = 20 W，D 正确。',6);
+
+  /* ---- 多选·拔高 ---- */
+  add('multi',3,'动量守恒','光滑水平面上，质量均为 m 的小球 A 以速度 v 与静止的小球 B 发生正碰，碰后两球粘在一起运动，则（　　）',
+   ['碰撞过程中系统动量守恒','碰撞过程中系统动能守恒','碰后两球的共同速度为 v/2','碰撞中损失的动能等于碰前总动能的一半'],
+   'ACD','碰撞过程水平方向不受外力，动量守恒：mv = 2mv′，v′ = v/2，C 正确；碰前 Ek = ½mv²，碰后 Ek′ = ½(2m)(v/2)² = ¼mv²，损失 ¼mv²，为碰前总动能的一半，D 正确；动能不守恒，B 错误。',6);
+
+  add('multi',3,'楞次定律','条形磁铁竖直下落，穿过一个固定的水平闭合线圈，磁铁始终沿线圈轴线运动，不计空气阻力，则（　　）',
+   ['磁铁下落过程中，穿过线圈的磁通量先增大后减小','磁铁下落过程中，线圈中感应电流的方向始终不变','磁铁下落过程中，线圈对磁铁的作用力向上','磁铁的加速度始终等于 g'],
+   'AC','磁铁靠近线圈时磁通量增大，离开时减小，A 正确；由楞次定律，靠近与离开时感应电流方向相反，B 错误；感应电流的磁场阻碍磁铁的相对运动，线圈对磁铁的作用力向上，C 正确；磁铁受向上的安培力，加速度小于 g（穿过线圈中心瞬间例外），D 错误。',6);
+
+  /* ---- 实验 ---- */
+  add('exp',1,'研究匀变速直线运动','用打点计时器（交流电频率 f = 50 Hz）做“研究匀变速直线运动”的实验，纸带上每相邻两个计数点间还有 4 个点未画出。测得相邻计数点间的位移依次为 s₁ = 2.00 cm、s₂ = 2.40 cm、s₃ = 2.80 cm、s₄ = 3.20 cm。则物体的加速度 a = ______ m/s²，打第 2 个计数点时的速度 v₂ = ______ m/s。',
+   [],
+   'a = 0.40 m/s²；v₂ = 0.22 m/s',
+   '相邻计数点的时间间隔 T = 5 × 0.02 s = 0.1 s。由 Δs = aT² 得 a = (s₂−s₁)/T² = 4.0×10⁻³ m / 0.01 s² = 0.40 m/s²。v₂ = (s₁+s₂)/(2T) = 0.044 m / 0.2 s = 0.22 m/s。',8);
+
+  add('exp',2,'伏安法测电阻','用伏安法测量一个阻值约为 5 Ω 的未知电阻 Rₓ，电压表内阻很大（约 10 kΩ），电流表内阻约为 0.5 Ω。为使测量结果更准确，电流表应采用______（填“内接法”或“外接法”）；用该方法测得的电阻值______（填“大于”“小于”或“等于”）真实值，原因是______。',
+   [],
+   '外接法；小于；电压表分流使电流表读数偏大，由 R = U/I 算得的电阻偏小',
+   'Rₓ ≈ 5 Ω 与电流表内阻 0.5 Ω 相比较小，属于“小电阻”，应选电流表外接法。外接时电压表与 Rₓ 并联，电压表分流导致电流表读数偏大，测量值小于真实值。',8);
+
+  add('exp',2,'测电源电动势和内阻','用电流表和电压表测量一节干电池的电动势和内阻，得到两组数据：U₁ = 1.40 V 时 I₁ = 0.20 A；U₂ = 1.20 V 时 I₂ = 0.40 A。则电源电动势 E = ______ V，内阻 r = ______ Ω。',
+   [],
+   'E = 1.60 V；r = 1.0 Ω',
+   '由闭合电路欧姆定律 U = E − Ir：1.40 = E − 0.20r，1.20 = E − 0.40r。两式相减得 0.20 = 0.20r，r = 1.0 Ω；代回得 E = 1.40 + 0.20 × 1.0 = 1.60 V。',8);
+
+  add('exp',3,'单摆测重力加速度','用单摆测重力加速度。摆长为 L = 0.98 m（已计入小球半径），测得单摆完成 30 次全振动所用时间为 60.0 s，取 π² ≈ 9.87。则单摆的周期 T = ______ s，当地重力加速度 g = ______ m/s²（保留两位有效数字）。',
+   [],
+   'T = 2.0 s；g ≈ 9.7 m/s²',
+   'T = t/n = 60.0/30 s = 2.0 s。由 T = 2π√(L/g) 得 g = 4π²L/T² = 4 × 9.87 × 0.98 / 4.0 m/s² ≈ 9.7 m/s²。',8);
+
+  /* ---- 计算 ---- */
+  add('calc',1,'匀变速直线运动','一物体从静止开始做匀加速直线运动，加速度大小为 2 m/s²。求：(1) 3 s 末的速度；(2) 前 3 s 内的位移。',
+   [],
+   '(1) 6 m/s；(2) 9 m',
+   '(1) v = at = 2 × 3 m/s = 6 m/s。(2) x = ½at² = ½ × 2 × 9 m = 9 m，也可用 x = ½vt = 9 m。',10);
+
+  add('calc',2,'机械能守恒与动能定理','(8分) 质量 m = 1 kg 的物块从高 h = 1.8 m 的光滑斜面顶端由静止滑下，随后在粗糙水平面上滑行一段距离后停止。物块与水平面间的动摩擦因数 μ = 0.2，g 取 10 m/s²。求：(1) 物块滑到斜面底端时的速度大小；(2) 物块在水平面上滑行的距离。',
+   [],
+   '(1) 6 m/s；(2) 9 m',
+   '(1) 斜面光滑，机械能守恒：mgh = ½mv²，v = √(2gh) = √(2×10×1.8) = 6 m/s。(2) 水平面由动能定理：−μmgs = 0 − ½mv²，s = v²/(2μg) = 36/(2×0.2×10) m = 9 m。',10);
+
+  add('calc',2,'碰撞与动量守恒','(8分) 光滑水平面上，质量 m₁ = 0.5 kg 的小球以 v₀ = 4 m/s 的速度与静止的质量 m₂ = 1.5 kg 的小球发生正碰，碰后两球粘在一起运动。求：(1) 碰后两球的共同速度；(2) 碰撞过程中损失的机械能。',
+   [],
+   '(1) 1 m/s；(2) 3 J',
+   '(1) 动量守恒：m₁v₀ = (m₁+m₂)v，v = 0.5 × 4 / 2.0 = 1 m/s。(2) ΔE = ½m₁v₀² − ½(m₁+m₂)v² = ½ × 0.5 × 16 − ½ × 2 × 1 = 4 J − 1 J = 3 J。',10);
+
+  add('calc',3,'带电粒子在磁场中运动','(12分) 质量为 m、电荷量为 q 的质子，从静止开始经电压 U 加速后，沿垂直于磁场方向进入磁感应强度为 B 的匀强磁场中。不计重力，求：(1) 质子在磁场中做圆周运动的半径；(2) 质子做圆周运动的周期，并说明该周期与速度是否有关。',
+   [],
+   '(1) r = (1/B)√(2mU/q)；(2) T = 2πm/(qB)，与速度无关',
+   '(1) 加速：qU = ½mv²，v = √(2qU/m)。磁场中洛伦兹力提供向心力：qvB = mv²/r，r = mv/(qB) = (1/B)√(2mU/q)。(2) T = 2πr/v = 2πm/(qB)，不含 v，故周期与速度大小无关，回旋加速器即利用这一特点。',12);
+
+  add('calc',3,'电磁感应与能量','(14分) 光滑水平导轨上放一根长 L = 0.5 m、质量 m = 0.2 kg 的导体棒，回路总电阻 R = 0.4 Ω，处于磁感应强度 B = 0.4 T、方向竖直向下的匀强磁场中。给导体棒一水平初速度 v₀ = 2 m/s，导轨足够长，导体棒最终停止。求：(1) 导体棒刚开始运动时的加速度大小；(2) 整个过程中回路产生的焦耳热。',
+   [],
+   '(1) 1 m/s²；(2) 0.4 J',
+   '(1) E = BLv₀ = 0.4 × 0.5 × 2 = 0.4 V，I = E/R = 1 A，安培力 F = BIL = 0.4 × 1 × 0.5 = 0.2 N，a = F/m = 1 m/s²。(2) 由能量守恒，动能全部转化为焦耳热：Q = ½mv₀² = ½ × 0.2 × 4 J = 0.4 J。',14);
+
+  add('calc',3,'传送带与摩擦生热','(14分) 水平传送带以 v = 4 m/s 的速度匀速运行。把质量 m = 2 kg 的物块轻放在传送带上（初速度为零），物块与传送带间的动摩擦因数 μ = 0.2，g 取 10 m/s²。求：(1) 物块加速到与传送带同速所用的时间；(2) 该过程中物块相对传送带滑动的距离；(3) 该过程中因摩擦产生的热量。',
+   [],
+   '(1) 2 s；(2) 4 m；(3) 16 J',
+   '(1) 加速度 a = μg = 2 m/s²，t = v/a = 2 s。(2) 物块位移 x₁ = ½at² = 4 m，传送带位移 x₂ = vt = 8 m，相对滑动距离 Δx = 8 − 4 = 4 m。(3) Q = μmg·Δx = 0.2 × 2 × 10 × 4 J = 16 J。',14);
+
+  return A.concat(IMG_BANK)
+    .concat(typeof IMG_BANK2 !== 'undefined' ? IMG_BANK2 : [])
+    .concat(typeof IMG_BANK3 !== 'undefined' ? IMG_BANK3 : [])
+    .concat(typeof IMG_BANK4 !== 'undefined' ? IMG_BANK4 : []);
+}
+
+/* ===== 真题题库（原题截图，题目正文为图片） ===== */
+var IMG_BANK = [
+  {"id":  "img01", "type":  "single", "level":  1, "topic":  "原子核的组成与同位素", "source":  "广西卷2026", "img":  "images/gx2026/gx01.png", "w":  1513, "answer":  "B", "analysis":  "原子符号左上角的数字为质量数。铀与钚质子数不同而质量数相同，故中子数不同，原子质量也不相等。", "stem":  "", "options":  []},
+  {"id":  "img02", "type":  "single", "level":  1, "topic":  "波的波长、频率与波速", "source":  "广西卷2026", "img":  "images/gx2026/gx02.png", "w":  1513, "answer":  "A", "analysis":  "由 v=λf 得 λ=v/f=340/1000 m=0.34 m。", "stem":  "", "options":  []},
+  {"id":  "img03", "type":  "single", "level":  1, "topic":  "质点模型", "source":  "广西卷2026", "img":  "images/gx2026/gx03.png", "w":  1513, "answer":  "C", "analysis":  "只有物体的大小和形状对所研究问题的影响可以忽略时才能视为质点；过闸口、掉头、避礁时都不能忽略。", "stem":  "", "options":  []},
+  {"id":  "img04", "type":  "single", "level":  1, "topic":  "静电感应与电势、电势能", "source":  "广西卷2026", "img":  "images/gx2026/gx04.png", "w":  1513, "answer":  "D", "analysis":  "人手带正电，门把手表面感应出负电荷，电场线由 Q 指向 P，故 φ_Q>φ_P；正电荷在 P 处电势能较小；触碰时电子由把手流向人手。", "stem":  "", "options":  []},
+  {"id":  "img05", "type":  "single", "level":  2, "topic":  "动量定理", "source":  "广西卷2026", "img":  "images/gx2026/gx05.png", "w":  1513, "answer":  "B", "analysis":  "起跳方向与作用时间不变，平均作用力更大则地面给人的冲量更大，动量变化更大，离地速度更大，故 B 正确。", "stem":  "", "options":  []},
+  {"id":  "img06", "type":  "single", "level":  2, "topic":  "带电粒子在圆形磁场中的运动", "source":  "广西卷2026", "img":  "images/gx2026/gx06.png", "w":  1513, "answer":  "C", "analysis":  "由左手定则判断粒子带负电；由几何关系 r/R=tan60° 得 r=√3R，v₀=√3qBR/m；轨迹圆心角 60°，t=πm/(3qB)。", "stem":  "", "options":  []},
+  {"id":  "img07", "type":  "single", "level":  3, "topic":  "电磁感应、自感与电路能量", "source":  "广西卷2026", "img":  "images/gx2026/gx07.png", "w":  1513, "answer":  "B", "analysis":  "金属棒 OP 转动切割磁感线 E₁=½Bl²ω₀，结合外电路串并联关系求 U 与 I；再由 E电=E₁²t/R总 判断电能。", "stem":  "", "options":  []},
+  {"id":  "img08", "type":  "multi", "level":  1, "topic":  "平抛运动与运动的独立性", "source":  "广西卷2026", "img":  "images/gx2026/gx08.png", "w":  1513, "answer":  "AD", "analysis":  "碎冰同时落地要求竖直方向初速度相同；水平抛出时竖直分速度为零，各方向初速度相同即可满足。", "stem":  "", "options":  []},
+  {"id":  "img09", "type":  "multi", "level":  2, "topic":  "光的折射与动态电路", "source":  "广西卷2026", "img":  "images/gx2026/gx09.png", "w":  1513, "answer":  "BC", "analysis":  "n₁>n₂ 时光由光密射向光疏，折射角大于入射角，折射光在 O 下方射出；滑片左移使 U 减小、n₁ 减小 n₂ 增大，θ 变小。", "stem":  "", "options":  []},
+  {"id":  "img10", "type":  "multi", "level":  3, "topic":  "卫星变轨与开普勒定律", "source":  "广西卷2026", "img":  "images/gx2026/gx10.png", "w":  1513, "answer":  "AC", "analysis":  "由 GMm/R₂²=mv₂²/R₂ 得 v₂；椭圆轨道半长轴 a=(R₁+R₂)/2，用开普勒第三定律与圆轨道周期比较求 T 与转过角度。", "stem":  "", "options":  []},
+  {"id":  "img11", "type":  "exp", "level":  1, "topic":  "测电源电动势与内阻", "source":  "广西卷2026", "img":  "images/gx2026/gx11.png", "w":  1513, "answer":  "(1) 1.44 V　(2) 1.20 V　(3) 2.0 Ω", "analysis":  "只闭合 S₁ 时电压表读数即电动势；S₁、S₂ 均闭合时由 E=U+Ur/R 代入数据解得 r。", "stem":  "", "options":  []},
+  {"id":  "img12", "type":  "exp", "level":  3, "topic":  "探究等温条件下气体压强与体积的关系", "source":  "广西卷2026", "img":  "images/gx2026/gx12.png", "w":  1513, "answer":  "(1) 温度　(2) 体积　(3) 偏大　(4) 忽略了注射器与传感器连接塑料管中残留气体的体积；可缩短塑料管、预置修正残留体积等", "analysis":  "缓慢推拉活塞使气体与外界充分热交换，保持温度不变；p-V 图像偏离双曲线说明体积测量偏小、压强偏大。", "stem":  "", "options":  []},
+  {"id":  "img13", "type":  "calc", "level":  1, "topic":  "共点力平衡（硬杆与轻绳）", "source":  "广西卷2026", "img":  "images/gx2026/gx13.png", "w":  1513, "answer":  "(1) 400√2 N，沿 BC 方向向下　(2) 400 N，竖直向上", "analysis":  "以结点为研究对象，两段轻绳拉力沿绳方向，其合力与杆的重力平衡；再由几何关系求各力大小与方向。", "stem":  "", "options":  []},
+  {"id":  "img14", "type":  "calc", "level":  2, "topic":  "功、功率与能量转化效率", "source":  "广西卷2026", "img":  "images/gx2026/gx14.png", "w":  1513, "answer":  "(1) 3600 C　(2) 3.24×10⁸ J　(3) (k₁mg+k₂v²)v/η　(4) 方案二", "analysis":  "由电池容量与续航求电量；牵引力做功等于克服阻力做功与重力做功之和；再由效率定义比较两种方案。", "stem":  "", "options":  []},
+  {"id":  "img15", "type":  "calc", "level":  3, "topic":  "磁场中导体棒的受力与动量", "source":  "广西卷2026", "img":  "images/gx2026/gx15.png", "w":  1513, "answer":  "(1) BI₀l，垂直于棒向右　(2) v=(BI₀l−μmg)h/(BI₀l·m)，x₀=h(1−μmg/(BI₀l))　(3) W安=½BIl h，μmg/(Bl)<I≤2μmg/(Bl)", "analysis":  "由安培力 F=BIl 与牛顿第二定律判断运动；再由动量定理、能量守恒求位移与安培力做的功。", "stem":  "", "options":  []},
+  {"id":  "img16", "type":  "single", "level":  1, "topic":  "运动图像与加速度", "source":  "桂林一模", "img":  "images/guilin1m/ym01.png", "w":  1205, "answer":  "B", "analysis":  "v-x 图像切线的斜率变化反映加速度变化，由图线斜率逐渐增大可知加速度越来越大。", "stem":  "", "options":  []},
+  {"id":  "img17", "type":  "single", "level":  1, "topic":  "带电粒子在磁场中的圆周运动", "source":  "桂林一模", "img":  "images/guilin1m/ym02.png", "w":  1205, "answer":  "A", "analysis":  "洛伦兹力提供向心力 qvB=mv²/r，r=mv/(qB)，只减小 B 可使轨道半径增大。", "stem":  "", "options":  []},
+  {"id":  "img18", "type":  "single", "level":  1, "topic":  "共点力平衡（三脚架）", "source":  "桂林一模", "img":  "images/guilin1m/ym03.png", "w":  1205, "answer":  "D", "analysis":  "三根杆对称支撑，由整体与单根杆的受力平衡（含力矩平衡）求每根杆与地面间的摩擦力。", "stem":  "", "options":  []},
+  {"id":  "img19", "type":  "single", "level":  1, "topic":  "平行板电容器的动态分析", "source":  "桂林一模", "img":  "images/guilin1m/ym04.png", "w":  1205, "answer":  "C", "analysis":  "C=εS/(4πkd)。断开电源后极板电荷量 Q 不变，挥拳使 d 减小则 C 增大、U 减小；减小 S 会使电压变化幅度变大。", "stem":  "", "options":  []},
+  {"id":  "img20", "type":  "single", "level":  2, "topic":  "卫星变轨与机械能", "source":  "桂林一模", "img":  "images/guilin1m/ym05.png", "w":  1205, "answer":  "B", "analysis":  "由 GMm/r²=m(2π/T)²r 比较不同轨道周期；从低轨到高轨需在 P 点点火加速，机械能增大。", "stem":  "", "options":  []},
+  {"id":  "img21", "type":  "single", "level":  2, "topic":  "核反应与结合能、光的干涉、α 散射", "source":  "桂林一模", "img":  "images/guilin1m/ym06.png", "w":  1205, "answer":  "A", "analysis":  "重核裂变产物的比结合能大于重核，故 A 正确；乙图是衍射（非干涉）图样；α 散射发现的是原子核式结构；绝热自由膨胀后气体温度不变。", "stem":  "", "options":  []},
+  {"id":  "img22", "type":  "single", "level":  3, "topic":  "匀变速直线运动与摩擦", "source":  "桂林一模", "img":  "images/guilin1m/ym07.png", "w":  1205, "answer":  "C", "analysis":  "由频闪照片求上行、下滑的加速度（a上=gsinθ+μgcosθ，a下=gsinθ−μgcosθ），再由动能与位移关系比较。", "stem":  "", "options":  []},
+  {"id":  "img23", "type":  "multi", "level":  1, "topic":  "双缝干涉条纹间距", "source":  "桂林一模", "img":  "images/guilin1m/ym08.png", "w":  1205, "answer":  "BC", "analysis":  "Δx=Lλ/d：增大双缝到屏的距离 L、换用波长更长的红光均可使条纹变宽；增大缝间距 d 会使条纹变窄。", "stem":  "", "options":  []},
+  {"id":  "img24", "type":  "multi", "level":  2, "topic":  "机械波的传播与振动", "source":  "桂林一模", "img":  "images/guilin1m/ym09.png", "w":  1205, "answer":  "AD", "analysis":  "由振动方程与波形图判断传播方向；由波长与周期求波速；结合振动方程计算特定时刻的位移与路程。", "stem":  "", "options":  []},
+  {"id":  "img25", "type":  "multi", "level":  3, "topic":  "杆连小球系统的动量与机械能", "source":  "桂林一模", "img":  "images/guilin1m/ym10.png", "w":  1205, "answer":  "AC", "analysis":  "杆与球系统在光滑水平面上，水平方向动量守恒；由机械能守恒与杆的约束关系求速度、重力功率与机械能损失。", "stem":  "", "options":  []},
+  {"id":  "img26", "type":  "exp", "level":  1, "topic":  "验证机械能守恒定律（激光痕迹法）", "source":  "桂林一模", "img":  "images/guilin1m/ym11.png", "w":  1205, "answer":  "", "analysis":  "（原卷未附答案）由激光痕迹的时间间隔 Δt=2π/ω 求速度；再由 ΔE_k 与 ΔE_p 比较验证机械能守恒。", "stem":  "", "options":  []},
+  {"id":  "img27", "type":  "exp", "level":  3, "topic":  "欧姆表内部电源的测量", "source":  "桂林一模", "img":  "images/guilin1m/ym12.png", "w":  1205, "answer":  "", "analysis":  "（原卷未附答案）由欧姆表刻度与毫安表读数求表头量程；由 R-1/I 图像的斜率与截距求电动势与内阻。", "stem":  "", "options":  []},
+  {"id":  "img28", "type":  "calc", "level":  1, "topic":  "气体实验定律（等容与等温）", "source":  "桂林一模", "img":  "images/guilin1m/ym13.png", "w":  1205, "answer":  "(1) 2.13×10³ Pa　(2) 增加的空气质量与原有空气质量之比为 49（Δm/m₀=49）", "analysis":  "(1) 体积不变，由查理定律 p₁/T₁=p₂/T₂ 求 p₂；(2) 温度不变，由玻意耳定律（或充气法）求进入夹层的气体体积，质量比等于同温同压下的体积比。", "stem":  "", "options":  []},
+  {"id":  "img29", "type":  "calc", "level":  2, "topic":  "传送带模型与功、能", "source":  "桂林一模", "img":  "images/guilin1m/ym14.png", "w":  1205, "answer":  "(1) 0.4 m/s²　(2) 2 个　(3) 1606.4 J", "analysis":  "(1) μmgcosθ−mgsinθ=ma 得 a=0.4 m/s²；(2) 邮件加速 5 s 位移 5 m，再匀速 2.5 s，总时间 7.5 s，故传送带上同时有 2 个邮件；(3) 每个邮件电动机多做功 W₀=mgh+½mv²+μmgcosθ(vt₁−x₁)=188 J，1 min 内 8 个邮件另加第 9 个加速 4 s 的 102.4 J，共 1606.4 J。", "stem":  "", "options":  []},
+  {"id":  "img30", "type":  "calc", "level":  3, "topic":  "电磁感应、电容器储能与能量转化效率", "source":  "桂林一模", "img":  "images/guilin1m/ym15.png", "w":  1205, "answer":  "", "analysis":  "（原卷未附完整结果）(1) 由右手定则判断接线柱 3 电势高，E=B₁d²ω；(2) 由 I=U/R 与 B₂IL=ma₀ 求加速度；(3) U-Q 图线为过原点的直线，面积即电容器储能 E=½CE²；(4) 由动量定理 B₂LΔQ=mv 求 v，再由效率定义求 η。", "stem":  "", "options":  []},
+  {"id":  "img31", "type":  "single", "level":  1, "topic":  "圆周运动（角速度与线速度）", "source":  "高三一调", "img":  "images/survey3/yd01.png", "w":  1438, "answer":  "", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img32", "type":  "single", "level":  1, "topic":  "原子核的衰变", "source":  "高三一调", "img":  "images/survey3/yd02.png", "w":  1438, "answer":  "", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img33", "type":  "single", "level":  1, "topic":  "摩擦力的冲量", "source":  "高三一调", "img":  "images/survey3/yd03.png", "w":  1438, "answer":  "", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img34", "type":  "single", "level":  1, "topic":  "共点力平衡（定滑轮）", "source":  "高三一调", "img":  "images/survey3/yd04.png", "w":  1520, "answer":  "", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img35", "type":  "single", "level":  2, "topic":  "测定玻璃的折射率", "source":  "高三一调", "img":  "images/survey3/yd05.png", "w":  1520, "answer":  "", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img36", "type":  "single", "level":  2, "topic":  "点电荷的电场与电势", "source":  "高三一调", "img":  "images/survey3/yd06.png", "w":  1520, "answer":  "", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img37", "type":  "single", "level":  3, "topic":  "交流发电机", "source":  "高三一调", "img":  "images/survey3/yd07.png", "w":  1469, "answer":  "", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img38", "type":  "multi", "level":  1, "topic":  "万有引力与航天", "source":  "高三一调", "img":  "images/survey3/yd08.png", "w":  1469, "answer":  "", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img39", "type":  "multi", "level":  2, "topic":  "机械波的图像与振动", "source":  "高三一调", "img":  "images/survey3/yd09.png", "w":  1469, "answer":  "", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img40", "type":  "multi", "level":  3, "topic":  "复合场中带电粒子的运动", "source":  "高三一调", "img":  "images/survey3/yd10.png", "w":  1467, "answer":  "", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img41", "type":  "exp", "level":  1, "topic":  "探究两个互成角度力的合成", "source":  "高三一调", "img":  "images/survey3/yd11.png", "w":  1467, "answer":  "", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img42", "type":  "exp", "level":  3, "topic":  "测电源电动势与内阻", "source":  "高三一调", "img":  "images/survey3/yd12.png", "w":  1431, "answer":  "", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img43", "type":  "calc", "level":  1, "topic":  "气体实验定律（U 形管）", "source":  "高三一调", "img":  "images/survey3/yd13.png", "w":  1431, "answer":  "", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img44", "type":  "calc", "level":  2, "topic":  "电磁感应与导轨模型", "source":  "高三一调", "img":  "images/survey3/yd14.png", "w":  1473, "answer":  "", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img45", "type":  "calc", "level":  3, "topic":  "动量守恒与碰撞", "source":  "高三一调", "img":  "images/survey3/yd15.png", "w":  1473, "answer":  "", "analysis":  "", "stem":  "", "options":  []}
+];
+
+
+/* ===== 新增真题题库：2024/2025 广西卷 + 3 年分类汇编（题目与答案均为图片） ===== */
+var IMG_BANK2 = [
+  {"id":  "img46", "type":  "single", "level":  1, "topic":  "万有引力与潮汐", "source":  "广西2024", "img":  "images/gx2024/h2401.png", "w":  1261, "wmm":  174.8, "answer":  "A", "ansImg":  "images/gx2024/ans/h2401.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img47", "type":  "single", "level":  1, "topic":  "滑动摩擦力", "source":  "广西2024", "img":  "images/gx2024/h2402.png", "w":  1261, "wmm":  174.8, "answer":  "D", "ansImg":  "images/gx2024/ans/h2402.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img48", "type":  "single", "level":  1, "topic":  "自由落体运动", "source":  "广西2024", "img":  "images/gx2024/h2403.png", "w":  1261, "wmm":  174.8, "answer":  "B", "ansImg":  "images/gx2024/ans/h2403.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img49", "type":  "single", "level":  1, "topic":  "原子核的衰变", "source":  "广西2024", "img":  "images/gx2024/h2404.png", "w":  1261, "wmm":  174.8, "answer":  "C", "ansImg":  "images/gx2024/ans/h2404.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img50", "type":  "single", "level":  2, "topic":  "带电粒子在匀强磁场中运动", "source":  "广西2024", "img":  "images/gx2024/h2405.png", "w":  1261, "wmm":  174.8, "answer":  "C", "ansImg":  "images/gx2024/ans/h2405.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img51", "type":  "single", "level":  2, "topic":  "电阻定律与电阻率", "source":  "广西2024", "img":  "images/gx2024/h2406.png", "w":  1261, "wmm":  174.8, "answer":  "B", "ansImg":  "images/gx2024/ans/h2406.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img52", "type":  "single", "level":  3, "topic":  "电场力做功与电势能", "source":  "广西2024", "img":  "images/gx2024/h2407.png", "w":  1261, "wmm":  174.8, "answer":  "A", "ansImg":  "images/gx2024/ans/h2407.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img53", "type":  "multi", "level":  1, "topic":  "弹性碰撞与运动合成", "source":  "广西2024", "img":  "images/gx2024/h2408.png", "w":  1261, "wmm":  174.8, "answer":  "BC", "ansImg":  "images/gx2024/ans/h2408.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img54", "type":  "multi", "level":  2, "topic":  "光的干涉（平面镜）", "source":  "广西2024", "img":  "images/gx2024/h2409.png", "w":  1261, "wmm":  174.8, "answer":  "AD", "ansImg":  "images/gx2024/ans/h2409.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img55", "type":  "multi", "level":  3, "topic":  "变力做功与摩擦", "source":  "广西2024", "img":  "images/gx2024/h2410.png", "w":  1261, "wmm":  174.8, "answer":  "BD", "ansImg":  "images/gx2024/ans/h2410.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img56", "type":  "exp", "level":  1, "topic":  "单摆与简谐运动", "source":  "广西2024", "img":  "images/gx2024/h2411.png", "w":  1261, "wmm":  174.8, "answer":  "", "ansImg":  "images/gx2024/ans/h2411.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img57", "type":  "exp", "level":  3, "topic":  "电容器充放电实验", "source":  "广西2024", "img":  "images/gx2024/h2412.png", "w":  1261, "wmm":  174.8, "answer":  "", "ansImg":  "images/gx2024/ans/h2412.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img58", "type":  "calc", "level":  1, "topic":  "匀变速直线运动", "source":  "广西2024", "img":  "images/gx2024/h2413.png", "w":  1261, "wmm":  174.8, "answer":  "", "ansImg":  "images/gx2024/ans/h2413.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img59", "type":  "calc", "level":  2, "topic":  "气体等温变化", "source":  "广西2024", "img":  "images/gx2024/h2414.png", "w":  1261, "wmm":  174.8, "answer":  "", "ansImg":  "images/gx2024/ans/h2414.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img60", "type":  "calc", "level":  3, "topic":  "阻力模型与能量", "source":  "广西2024", "img":  "images/gx2024/h2415.png", "w":  1261, "wmm":  174.8, "answer":  "", "ansImg":  "images/gx2024/ans/h2415.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img61", "type":  "single", "level":  1, "topic":  "光电效应", "source":  "广西2025", "img":  "images/gx2025/h2501.png", "w":  1273, "wmm":  176.5, "answer":  "A", "ansImg":  "images/gx2025/ans/h2501.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img62", "type":  "single", "level":  1, "topic":  "理想变压器", "source":  "广西2025", "img":  "images/gx2025/h2502.png", "w":  1273, "wmm":  176.5, "answer":  "C", "ansImg":  "images/gx2025/ans/h2502.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img63", "type":  "single", "level":  1, "topic":  "匀变速直线运动", "source":  "广西2025", "img":  "images/gx2025/h2503.png", "w":  1273, "wmm":  176.5, "answer":  "B", "ansImg":  "images/gx2025/ans/h2503.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img64", "type":  "single", "level":  1, "topic":  "静电感应", "source":  "广西2025", "img":  "images/gx2025/h2504.png", "w":  1273, "wmm":  176.5, "answer":  "D", "ansImg":  "images/gx2025/ans/h2504.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img65", "type":  "single", "level":  2, "topic":  "光的折射与全反射", "source":  "广西2025", "img":  "images/gx2025/h2505.png", "w":  1273, "wmm":  176.5, "answer":  "C", "ansImg":  "images/gx2025/ans/h2505.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img66", "type":  "single", "level":  2, "topic":  "电阻定律", "source":  "广西2025", "img":  "images/gx2025/h2506.png", "w":  1273, "wmm":  176.5, "answer":  "B", "ansImg":  "images/gx2025/ans/h2506.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img67", "type":  "single", "level":  3, "topic":  "电磁感应与安培力", "source":  "广西2025", "img":  "images/gx2025/h2507.png", "w":  1273, "wmm":  176.5, "answer":  "D", "ansImg":  "images/gx2025/ans/h2507.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img68", "type":  "multi", "level":  1, "topic":  "油膜法估测分子直径", "source":  "广西2025", "img":  "images/gx2025/h2508.png", "w":  1273, "wmm":  176.5, "answer":  "AB", "ansImg":  "images/gx2025/ans/h2508.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img69", "type":  "multi", "level":  2, "topic":  "动量守恒与浮力", "source":  "广西2025", "img":  "images/gx2025/h2509.png", "w":  1273, "wmm":  176.5, "answer":  "CD", "ansImg":  "images/gx2025/ans/h2509.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img70", "type":  "multi", "level":  3, "topic":  "带电粒子在电场中的运动", "source":  "广西2025", "img":  "images/gx2025/h2510.png", "w":  1273, "wmm":  176.5, "answer":  "AD", "ansImg":  "images/gx2025/ans/h2510.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img71", "type":  "exp", "level":  1, "topic":  "欧姆表的改装", "source":  "广西2025", "img":  "images/gx2025/h2511.png", "w":  1273, "wmm":  176.5, "answer":  "", "ansImg":  "images/gx2025/ans/h2511.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img72", "type":  "exp", "level":  3, "topic":  "探究加速度与力、质量的关系", "source":  "广西2025", "img":  "images/gx2025/h2512.png", "w":  1273, "wmm":  176.5, "answer":  "", "ansImg":  "images/gx2025/ans/h2512.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img73", "type":  "calc", "level":  1, "topic":  "波的叠加与频率", "source":  "广西2025", "img":  "images/gx2025/h2513.png", "w":  1273, "wmm":  176.5, "answer":  "", "ansImg":  "images/gx2025/ans/h2513.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img74", "type":  "calc", "level":  2, "topic":  "库仑力作用下的椭圆运动", "source":  "广西2025", "img":  "images/gx2025/h2514.png", "w":  1273, "wmm":  176.5, "answer":  "", "ansImg":  "images/gx2025/ans/h2514.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img75", "type":  "calc", "level":  3, "topic":  "传送带与能量", "source":  "广西2025", "img":  "images/gx2025/h2515.png", "w":  1273, "wmm":  176.5, "answer":  "", "ansImg":  "images/gx2025/ans/h2515.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img76", "type":  "multi", "level":  3, "topic":  "力与运动", "source":  "3年汇编·专题01", "img":  "images/asm3/t01/a0101.png", "w":  1272, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t01/ans/a0101.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img77", "type":  "single", "level":  2, "topic":  "力与运动", "source":  "3年汇编·专题01", "img":  "images/asm3/t01/a0102.png", "w":  1272, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t01/ans/a0102.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img78", "type":  "single", "level":  2, "topic":  "力与运动", "source":  "3年汇编·专题01", "img":  "images/asm3/t01/a0103.png", "w":  1272, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t01/ans/a0103.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img79", "type":  "calc", "level":  1, "topic":  "力与运动", "source":  "3年汇编·专题01", "img":  "images/asm3/t01/a0104.png", "w":  1272, "wmm":  176.3, "answer":  "", "ansImg":  "", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img80", "type":  "single", "level":  1, "topic":  "力与运动", "source":  "3年汇编·专题01", "img":  "images/asm3/t01/a0105.png", "w":  1272, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t01/ans/a0105.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img81", "type":  "single", "level":  2, "topic":  "力与运动", "source":  "3年汇编·专题01", "img":  "images/asm3/t01/a0106.png", "w":  1272, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t01/ans/a0106.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img82", "type":  "multi", "level":  2, "topic":  "力与运动", "source":  "3年汇编·专题01", "img":  "images/asm3/t01/a0107.png", "w":  1272, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t01/ans/a0107.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img83", "type":  "multi", "level":  2, "topic":  "力与运动", "source":  "3年汇编·专题01", "img":  "images/asm3/t01/a0108.png", "w":  1272, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t01/ans/a0108.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img84", "type":  "single", "level":  3, "topic":  "力与运动", "source":  "3年汇编·专题01", "img":  "images/asm3/t01/a0109.png", "w":  1272, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t01/ans/a0109.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img85", "type":  "multi", "level":  3, "topic":  "力与运动", "source":  "3年汇编·专题01", "img":  "images/asm3/t01/a0110.png", "w":  1272, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t01/ans/a0110.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img86", "type":  "single", "level":  3, "topic":  "力与运动", "source":  "3年汇编·专题01", "img":  "images/asm3/t01/a0111.png", "w":  1272, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t01/ans/a0111.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img87", "type":  "single", "level":  3, "topic":  "力与运动", "source":  "3年汇编·专题01", "img":  "images/asm3/t01/a0112.png", "w":  1272, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t01/ans/a0112.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img88", "type":  "single", "level":  2, "topic":  "力与运动", "source":  "3年汇编·专题01", "img":  "images/asm3/t01/a0113.png", "w":  1272, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t01/ans/a0113.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img89", "type":  "single", "level":  3, "topic":  "力与运动", "source":  "3年汇编·专题01", "img":  "images/asm3/t01/a0114.png", "w":  1272, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t01/ans/a0114.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img90", "type":  "single", "level":  3, "topic":  "力与运动", "source":  "3年汇编·专题01", "img":  "images/asm3/t01/a0115.png", "w":  1272, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t01/ans/a0115.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img91", "type":  "calc", "level":  2, "topic":  "力与运动", "source":  "3年汇编·专题01", "img":  "images/asm3/t01/a0116.png", "w":  1272, "wmm":  176.3, "answer":  "", "ansImg":  "", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img92", "type":  "single", "level":  2, "topic":  "力与运动", "source":  "3年汇编·专题01", "img":  "images/asm3/t01/a0117.png", "w":  1272, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t01/ans/a0117.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img93", "type":  "single", "level":  3, "topic":  "力与运动", "source":  "3年汇编·专题01", "img":  "images/asm3/t01/a0118.png", "w":  1272, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t01/ans/a0118.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img94", "type":  "single", "level":  3, "topic":  "力与运动", "source":  "3年汇编·专题01", "img":  "images/asm3/t01/a0119.png", "w":  1272, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t01/ans/a0119.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img95", "type":  "single", "level":  3, "topic":  "力与运动", "source":  "3年汇编·专题01", "img":  "images/asm3/t01/a0120.png", "w":  1272, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t01/ans/a0120.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img96", "type":  "single", "level":  2, "topic":  "力与运动", "source":  "3年汇编·专题01", "img":  "images/asm3/t01/a0121.png", "w":  1272, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t01/ans/a0121.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img97", "type":  "single", "level":  2, "topic":  "力与运动", "source":  "3年汇编·专题01", "img":  "images/asm3/t01/a0122.png", "w":  1272, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t01/ans/a0122.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img98", "type":  "single", "level":  2, "topic":  "力与运动", "source":  "3年汇编·专题01", "img":  "images/asm3/t01/a0123.png", "w":  1272, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t01/ans/a0123.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img99", "type":  "calc", "level":  2, "topic":  "力与运动", "source":  "3年汇编·专题01", "img":  "images/asm3/t01/a0124.png", "w":  1272, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t01/ans/a0124.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img100", "type":  "single", "level":  3, "topic":  "力与运动", "source":  "3年汇编·专题01", "img":  "images/asm3/t01/a0125.png", "w":  1272, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t01/ans/a0125.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img101", "type":  "calc", "level":  2, "topic":  "力与运动", "source":  "3年汇编·专题01", "img":  "images/asm3/t01/a0126.png", "w":  1272, "wmm":  176.3, "answer":  "", "ansImg":  "", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img102", "type":  "single", "level":  2, "topic":  "力与运动", "source":  "3年汇编·专题01", "img":  "images/asm3/t01/a0127.png", "w":  1272, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t01/ans/a0127.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img103", "type":  "calc", "level":  3, "topic":  "力与运动", "source":  "3年汇编·专题01", "img":  "images/asm3/t01/a0128.png", "w":  1272, "wmm":  176.3, "answer":  "", "ansImg":  "", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img104", "type":  "multi", "level":  2, "topic":  "功、功率、动能定理、动量与能量", "source":  "3年汇编·专题02", "img":  "images/asm3/t02/a0201.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t02/ans/a0201.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img105", "type":  "multi", "level":  3, "topic":  "功、功率、动能定理、动量与能量", "source":  "3年汇编·专题02", "img":  "images/asm3/t02/a0202.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t02/ans/a0202.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img106", "type":  "calc", "level":  3, "topic":  "功、功率、动能定理、动量与能量", "source":  "3年汇编·专题02", "img":  "images/asm3/t02/a0203.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t02/ans/a0203.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img107", "type":  "multi", "level":  3, "topic":  "功、功率、动能定理、动量与能量", "source":  "3年汇编·专题02", "img":  "images/asm3/t02/a0204.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t02/ans/a0204.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img108", "type":  "calc", "level":  2, "topic":  "功、功率、动能定理、动量与能量", "source":  "3年汇编·专题02", "img":  "images/asm3/t02/a0205.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t02/ans/a0205.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img109", "type":  "calc", "level":  3, "topic":  "功、功率、动能定理、动量与能量", "source":  "3年汇编·专题02", "img":  "images/asm3/t02/a0206.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t02/ans/a0206.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img110", "type":  "multi", "level":  3, "topic":  "功、功率、动能定理、动量与能量", "source":  "3年汇编·专题02", "img":  "images/asm3/t02/a0207.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t02/ans/a0207.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img111", "type":  "single", "level":  2, "topic":  "功、功率、动能定理、动量与能量", "source":  "3年汇编·专题02", "img":  "images/asm3/t02/a0208.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t02/ans/a0208.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img112", "type":  "calc", "level":  3, "topic":  "功、功率、动能定理、动量与能量", "source":  "3年汇编·专题02", "img":  "images/asm3/t02/a0209.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t02/ans/a0209.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img113", "type":  "multi", "level":  3, "topic":  "功、功率、动能定理、动量与能量", "source":  "3年汇编·专题02", "img":  "images/asm3/t02/a0210.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t02/ans/a0210.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img114", "type":  "multi", "level":  2, "topic":  "功、功率、动能定理、动量与能量", "source":  "3年汇编·专题02", "img":  "images/asm3/t02/a0211.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t02/ans/a0211.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img115", "type":  "calc", "level":  2, "topic":  "功、功率、动能定理、动量与能量", "source":  "3年汇编·专题02", "img":  "images/asm3/t02/a0212.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t02/ans/a0212.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img116", "type":  "calc", "level":  3, "topic":  "功、功率、动能定理、动量与能量", "source":  "3年汇编·专题02", "img":  "images/asm3/t02/a0213.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t02/ans/a0213.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img117", "type":  "single", "level":  3, "topic":  "功、功率、动能定理、动量与能量", "source":  "3年汇编·专题02", "img":  "images/asm3/t02/a0214.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t02/ans/a0214.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img118", "type":  "calc", "level":  2, "topic":  "功、功率、动能定理、动量与能量", "source":  "3年汇编·专题02", "img":  "images/asm3/t02/a0215.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t02/ans/a0215.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img119", "type":  "multi", "level":  3, "topic":  "功、功率、动能定理、动量与能量", "source":  "3年汇编·专题02", "img":  "images/asm3/t02/a0216.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t02/ans/a0216.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img120", "type":  "calc", "level":  3, "topic":  "功、功率、动能定理、动量与能量", "source":  "3年汇编·专题02", "img":  "images/asm3/t02/a0217.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t02/ans/a0217.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img121", "type":  "single", "level":  3, "topic":  "功、功率、动能定理、动量与能量", "source":  "3年汇编·专题02", "img":  "images/asm3/t02/a0218.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t02/ans/a0218.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img122", "type":  "multi", "level":  2, "topic":  "功、功率、动能定理、动量与能量", "source":  "3年汇编·专题02", "img":  "images/asm3/t02/a0219.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t02/ans/a0219.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img123", "type":  "multi", "level":  3, "topic":  "功、功率、动能定理、动量与能量", "source":  "3年汇编·专题02", "img":  "images/asm3/t02/a0220.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t02/ans/a0220.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img124", "type":  "multi", "level":  3, "topic":  "功、功率、动能定理、动量与能量", "source":  "3年汇编·专题02", "img":  "images/asm3/t02/a0221.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t02/ans/a0221.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img125", "type":  "single", "level":  3, "topic":  "功、功率、动能定理、动量与能量", "source":  "3年汇编·专题02", "img":  "images/asm3/t02/a0222.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t02/ans/a0222.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img126", "type":  "single", "level":  2, "topic":  "功、功率、动能定理、动量与能量", "source":  "3年汇编·专题02", "img":  "images/asm3/t02/a0223.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t02/ans/a0223.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img127", "type":  "calc", "level":  3, "topic":  "功、功率、动能定理、动量与能量", "source":  "3年汇编·专题02", "img":  "images/asm3/t02/a0224.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t02/ans/a0224.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img128", "type":  "single", "level":  3, "topic":  "静电场", "source":  "3年汇编·专题03", "img":  "images/asm3/t03/a0301.png", "w":  1258, "wmm":  174.5, "answer":  "", "ansImg":  "images/asm3/t03/ans/a0301.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img129", "type":  "calc", "level":  2, "topic":  "静电场", "source":  "3年汇编·专题03", "img":  "images/asm3/t03/a0302.png", "w":  1258, "wmm":  174.5, "answer":  "", "ansImg":  "images/asm3/t03/ans/a0302.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img130", "type":  "single", "level":  2, "topic":  "静电场", "source":  "3年汇编·专题03", "img":  "images/asm3/t03/a0303.png", "w":  1258, "wmm":  174.5, "answer":  "", "ansImg":  "images/asm3/t03/ans/a0303.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img131", "type":  "multi", "level":  3, "topic":  "静电场", "source":  "3年汇编·专题03", "img":  "images/asm3/t03/a0304.png", "w":  1258, "wmm":  174.5, "answer":  "", "ansImg":  "images/asm3/t03/ans/a0304.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img132", "type":  "multi", "level":  3, "topic":  "静电场", "source":  "3年汇编·专题03", "img":  "images/asm3/t03/a0305.png", "w":  1258, "wmm":  174.5, "answer":  "", "ansImg":  "images/asm3/t03/ans/a0305.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img133", "type":  "single", "level":  1, "topic":  "静电场", "source":  "3年汇编·专题03", "img":  "images/asm3/t03/a0306.png", "w":  1258, "wmm":  174.5, "answer":  "", "ansImg":  "images/asm3/t03/ans/a0306.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img134", "type":  "multi", "level":  3, "topic":  "静电场", "source":  "3年汇编·专题03", "img":  "images/asm3/t03/a0307.png", "w":  1258, "wmm":  174.5, "answer":  "", "ansImg":  "images/asm3/t03/ans/a0307.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img135", "type":  "single", "level":  3, "topic":  "静电场", "source":  "3年汇编·专题03", "img":  "images/asm3/t03/a0308.png", "w":  1258, "wmm":  174.5, "answer":  "", "ansImg":  "images/asm3/t03/ans/a0308.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img136", "type":  "single", "level":  2, "topic":  "静电场", "source":  "3年汇编·专题03", "img":  "images/asm3/t03/a0309.png", "w":  1258, "wmm":  174.5, "answer":  "", "ansImg":  "images/asm3/t03/ans/a0309.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img137", "type":  "calc", "level":  3, "topic":  "静电场", "source":  "3年汇编·专题03", "img":  "images/asm3/t03/a0310.png", "w":  1258, "wmm":  174.5, "answer":  "", "ansImg":  "images/asm3/t03/ans/a0310.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img138", "type":  "calc", "level":  3, "topic":  "静电场", "source":  "3年汇编·专题03", "img":  "images/asm3/t03/a0311.png", "w":  1258, "wmm":  174.5, "answer":  "", "ansImg":  "images/asm3/t03/ans/a0311.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img139", "type":  "multi", "level":  3, "topic":  "静电场", "source":  "3年汇编·专题03", "img":  "images/asm3/t03/a0312.png", "w":  1258, "wmm":  174.5, "answer":  "", "ansImg":  "images/asm3/t03/ans/a0312.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img140", "type":  "calc", "level":  3, "topic":  "静电场", "source":  "3年汇编·专题03", "img":  "images/asm3/t03/a0313.png", "w":  1258, "wmm":  174.5, "answer":  "", "ansImg":  "images/asm3/t03/ans/a0313.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img141", "type":  "multi", "level":  3, "topic":  "静电场", "source":  "3年汇编·专题03", "img":  "images/asm3/t03/a0314.png", "w":  1258, "wmm":  174.5, "answer":  "", "ansImg":  "images/asm3/t03/ans/a0314.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img142", "type":  "calc", "level":  3, "topic":  "静电场", "source":  "3年汇编·专题03", "img":  "images/asm3/t03/a0315.png", "w":  1258, "wmm":  174.5, "answer":  "", "ansImg":  "images/asm3/t03/ans/a0315.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img143", "type":  "single", "level":  2, "topic":  "磁场、带电粒子在磁场复合场运动", "source":  "3年汇编·专题04", "img":  "images/asm3/t04/a0401.png", "w":  1271, "wmm":  176.2, "answer":  "", "ansImg":  "images/asm3/t04/ans/a0401.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img144", "type":  "single", "level":  3, "topic":  "磁场、带电粒子在磁场复合场运动", "source":  "3年汇编·专题04", "img":  "images/asm3/t04/a0402.png", "w":  1271, "wmm":  176.2, "answer":  "", "ansImg":  "images/asm3/t04/ans/a0402.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img145", "type":  "single", "level":  3, "topic":  "磁场、带电粒子在磁场复合场运动", "source":  "3年汇编·专题04", "img":  "images/asm3/t04/a0403.png", "w":  1271, "wmm":  176.2, "answer":  "", "ansImg":  "images/asm3/t04/ans/a0403.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img146", "type":  "multi", "level":  3, "topic":  "磁场、带电粒子在磁场复合场运动", "source":  "3年汇编·专题04", "img":  "images/asm3/t04/a0404.png", "w":  1271, "wmm":  176.2, "answer":  "", "ansImg":  "images/asm3/t04/ans/a0404.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img147", "type":  "multi", "level":  3, "topic":  "磁场、带电粒子在磁场复合场运动", "source":  "3年汇编·专题04", "img":  "images/asm3/t04/a0405.png", "w":  1271, "wmm":  176.2, "answer":  "", "ansImg":  "images/asm3/t04/ans/a0405.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img148", "type":  "multi", "level":  3, "topic":  "磁场、带电粒子在磁场复合场运动", "source":  "3年汇编·专题04", "img":  "images/asm3/t04/a0406.png", "w":  1271, "wmm":  176.2, "answer":  "", "ansImg":  "images/asm3/t04/ans/a0406.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img149", "type":  "single", "level":  3, "topic":  "磁场、带电粒子在磁场复合场运动", "source":  "3年汇编·专题04", "img":  "images/asm3/t04/a0407.png", "w":  1271, "wmm":  176.2, "answer":  "", "ansImg":  "images/asm3/t04/ans/a0407.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img150", "type":  "calc", "level":  2, "topic":  "磁场、带电粒子在磁场复合场运动", "source":  "3年汇编·专题04", "img":  "images/asm3/t04/a0408.png", "w":  1271, "wmm":  176.2, "answer":  "", "ansImg":  "images/asm3/t04/ans/a0408.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img151", "type":  "calc", "level":  3, "topic":  "磁场、带电粒子在磁场复合场运动", "source":  "3年汇编·专题04", "img":  "images/asm3/t04/a0409.png", "w":  1271, "wmm":  176.2, "answer":  "", "ansImg":  "images/asm3/t04/ans/a0409.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img152", "type":  "calc", "level":  3, "topic":  "磁场、带电粒子在磁场复合场运动", "source":  "3年汇编·专题04", "img":  "images/asm3/t04/a0410.png", "w":  1271, "wmm":  176.2, "answer":  "", "ansImg":  "images/asm3/t04/ans/a0410.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img153", "type":  "calc", "level":  3, "topic":  "磁场、带电粒子在磁场复合场运动", "source":  "3年汇编·专题04", "img":  "images/asm3/t04/a0411.png", "w":  1271, "wmm":  176.2, "answer":  "", "ansImg":  "images/asm3/t04/ans/a0411.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img154", "type":  "single", "level":  2, "topic":  "电路、电磁感应、交变电流", "source":  "3年汇编·专题05", "img":  "images/asm3/t05/a0501.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t05/ans/a0501.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img155", "type":  "calc", "level":  2, "topic":  "电路、电磁感应、交变电流", "source":  "3年汇编·专题05", "img":  "images/asm3/t05/a0502.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t05/ans/a0502.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img156", "type":  "calc", "level":  2, "topic":  "电路、电磁感应、交变电流", "source":  "3年汇编·专题05", "img":  "images/asm3/t05/a0503.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t05/ans/a0503.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img157", "type":  "single", "level":  1, "topic":  "电路、电磁感应、交变电流", "source":  "3年汇编·专题05", "img":  "images/asm3/t05/a0504.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t05/ans/a0504.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img158", "type":  "single", "level":  3, "topic":  "电路、电磁感应、交变电流", "source":  "3年汇编·专题05", "img":  "images/asm3/t05/a0505.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t05/ans/a0505.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img159", "type":  "single", "level":  3, "topic":  "电路、电磁感应、交变电流", "source":  "3年汇编·专题05", "img":  "images/asm3/t05/a0506.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t05/ans/a0506.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img160", "type":  "single", "level":  3, "topic":  "电路、电磁感应、交变电流", "source":  "3年汇编·专题05", "img":  "images/asm3/t05/a0507.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t05/ans/a0507.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img161", "type":  "calc", "level":  2, "topic":  "电路、电磁感应、交变电流", "source":  "3年汇编·专题05", "img":  "images/asm3/t05/a0508.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img162", "type":  "calc", "level":  3, "topic":  "电路、电磁感应、交变电流", "source":  "3年汇编·专题05", "img":  "images/asm3/t05/a0509.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t05/ans/a0509.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img163", "type":  "multi", "level":  3, "topic":  "电路、电磁感应、交变电流", "source":  "3年汇编·专题05", "img":  "images/asm3/t05/a0510.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t05/ans/a0510.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img164", "type":  "single", "level":  3, "topic":  "电路、电磁感应、交变电流", "source":  "3年汇编·专题05", "img":  "images/asm3/t05/a0511.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t05/ans/a0511.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img165", "type":  "single", "level":  3, "topic":  "电路、电磁感应、交变电流", "source":  "3年汇编·专题05", "img":  "images/asm3/t05/a0512.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t05/ans/a0512.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img166", "type":  "single", "level":  3, "topic":  "电路、电磁感应、交变电流", "source":  "3年汇编·专题05", "img":  "images/asm3/t05/a0513.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t05/ans/a0513.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img167", "type":  "multi", "level":  3, "topic":  "电路、电磁感应、交变电流", "source":  "3年汇编·专题05", "img":  "images/asm3/t05/a0514.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t05/ans/a0514.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img168", "type":  "single", "level":  3, "topic":  "电路、电磁感应、交变电流", "source":  "3年汇编·专题05", "img":  "images/asm3/t05/a0515.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t05/ans/a0515.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img169", "type":  "multi", "level":  3, "topic":  "电路、电磁感应、交变电流", "source":  "3年汇编·专题05", "img":  "images/asm3/t05/a0516.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t05/ans/a0516.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img170", "type":  "single", "level":  3, "topic":  "电路、电磁感应、交变电流", "source":  "3年汇编·专题05", "img":  "images/asm3/t05/a0517.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t05/ans/a0517.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img171", "type":  "multi", "level":  3, "topic":  "电路、电磁感应、交变电流", "source":  "3年汇编·专题05", "img":  "images/asm3/t05/a0518.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t05/ans/a0518.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img172", "type":  "calc", "level":  2, "topic":  "电路、电磁感应、交变电流", "source":  "3年汇编·专题05", "img":  "images/asm3/t05/a0519.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t05/ans/a0519.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img173", "type":  "single", "level":  2, "topic":  "电路、电磁感应、交变电流", "source":  "3年汇编·专题05", "img":  "images/asm3/t05/a0520.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t05/ans/a0520.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img174", "type":  "single", "level":  3, "topic":  "电路、电磁感应、交变电流", "source":  "3年汇编·专题05", "img":  "images/asm3/t05/a0521.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t05/ans/a0521.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img175", "type":  "calc", "level":  3, "topic":  "热学、振动波动、光学", "source":  "3年汇编·专题06", "img":  "images/asm3/t06/a0601.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t06/ans/a0601.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img176", "type":  "calc", "level":  3, "topic":  "热学、振动波动、光学", "source":  "3年汇编·专题06", "img":  "images/asm3/t06/a0602.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t06/ans/a0602.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img177", "type":  "calc", "level":  3, "topic":  "热学、振动波动、光学", "source":  "3年汇编·专题06", "img":  "images/asm3/t06/a0603.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t06/ans/a0603.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img178", "type":  "multi", "level":  3, "topic":  "热学、振动波动、光学", "source":  "3年汇编·专题06", "img":  "images/asm3/t06/a0604.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t06/ans/a0605.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img179", "type":  "single", "level":  2, "topic":  "热学、振动波动、光学", "source":  "3年汇编·专题06", "img":  "images/asm3/t06/a0605.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t06/ans/a0606.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img180", "type":  "multi", "level":  1, "topic":  "热学、振动波动、光学", "source":  "3年汇编·专题06", "img":  "images/asm3/t06/a0606.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t06/ans/a0607.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img181", "type":  "calc", "level":  3, "topic":  "热学、振动波动、光学", "source":  "3年汇编·专题06", "img":  "images/asm3/t06/a0607.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img182", "type":  "single", "level":  3, "topic":  "热学、振动波动、光学", "source":  "3年汇编·专题06", "img":  "images/asm3/t06/a0608.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t06/ans/a0609.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img183", "type":  "single", "level":  3, "topic":  "热学、振动波动、光学", "source":  "3年汇编·专题06", "img":  "images/asm3/t06/a0609.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t06/ans/a0610.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img184", "type":  "calc", "level":  2, "topic":  "热学、振动波动、光学", "source":  "3年汇编·专题06", "img":  "images/asm3/t06/a0610.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t06/ans/a0611.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img185", "type":  "multi", "level":  3, "topic":  "热学、振动波动、光学", "source":  "3年汇编·专题06", "img":  "images/asm3/t06/a0611.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t06/ans/a0612.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img186", "type":  "calc", "level":  1, "topic":  "热学、振动波动、光学", "source":  "3年汇编·专题06", "img":  "images/asm3/t06/a0612.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t06/ans/a0613.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img187", "type":  "multi", "level":  3, "topic":  "热学、振动波动、光学", "source":  "3年汇编·专题06", "img":  "images/asm3/t06/a0613.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t06/ans/a0614.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img188", "type":  "calc", "level":  3, "topic":  "热学、振动波动、光学", "source":  "3年汇编·专题06", "img":  "images/asm3/t06/a0614.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t06/ans/a0615.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img189", "type":  "multi", "level":  3, "topic":  "热学、振动波动、光学", "source":  "3年汇编·专题06", "img":  "images/asm3/t06/a0615.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t06/ans/a0616.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img190", "type":  "multi", "level":  2, "topic":  "热学、振动波动、光学", "source":  "3年汇编·专题06", "img":  "images/asm3/t06/a0616.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t06/ans/a0617.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img191", "type":  "single", "level":  3, "topic":  "热学、振动波动、光学", "source":  "3年汇编·专题06", "img":  "images/asm3/t06/a0617.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t06/ans/a0618.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img192", "type":  "single", "level":  3, "topic":  "热学、振动波动、光学", "source":  "3年汇编·专题06", "img":  "images/asm3/t06/a0618.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t06/ans/a0619.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img193", "type":  "single", "level":  2, "topic":  "热学、振动波动、光学", "source":  "3年汇编·专题06", "img":  "images/asm3/t06/a0619.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t06/ans/a0620.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img194", "type":  "single", "level":  3, "topic":  "热学、振动波动、光学", "source":  "3年汇编·专题06", "img":  "images/asm3/t06/a0620.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t06/ans/a0621.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img195", "type":  "single", "level":  3, "topic":  "热学、振动波动、光学", "source":  "3年汇编·专题06", "img":  "images/asm3/t06/a0621.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t06/ans/a0622.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img196", "type":  "single", "level":  3, "topic":  "热学、振动波动、光学", "source":  "3年汇编·专题06", "img":  "images/asm3/t06/a0622.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t06/ans/a0623.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img197", "type":  "calc", "level":  3, "topic":  "热学、振动波动、光学", "source":  "3年汇编·专题06", "img":  "images/asm3/t06/a0623.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t06/ans/a0624.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img198", "type":  "multi", "level":  2, "topic":  "热学、振动波动、光学", "source":  "3年汇编·专题06", "img":  "images/asm3/t06/a0624.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t06/ans/a0625.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img199", "type":  "single", "level":  2, "topic":  "热学、振动波动、光学", "source":  "3年汇编·专题06", "img":  "images/asm3/t06/a0625.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t06/ans/a0626.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img200", "type":  "single", "level":  3, "topic":  "热学、振动波动、光学", "source":  "3年汇编·专题06", "img":  "images/asm3/t06/a0626.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t06/ans/a0627.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img201", "type":  "single", "level":  2, "topic":  "热学、振动波动、光学", "source":  "3年汇编·专题06", "img":  "images/asm3/t06/a0627.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t06/ans/a0628.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img202", "type":  "calc", "level":  2, "topic":  "热学、振动波动、光学", "source":  "3年汇编·专题06", "img":  "images/asm3/t06/a0628.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t06/ans/a0629.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img203", "type":  "multi", "level":  3, "topic":  "热学、振动波动、光学", "source":  "3年汇编·专题06", "img":  "images/asm3/t06/a0629.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t06/ans/a0630.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img204", "type":  "calc", "level":  2, "topic":  "热学、振动波动、光学", "source":  "3年汇编·专题06", "img":  "images/asm3/t06/a0630.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t06/ans/a0631.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img205", "type":  "calc", "level":  3, "topic":  "热学、振动波动、光学", "source":  "3年汇编·专题06", "img":  "images/asm3/t06/a0631.png", "w":  1271, "wmm":  176.3, "answer":  "", "ansImg":  "images/asm3/t06/ans/a0632.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img206", "type":  "multi", "level":  3, "topic":  "万有引力与宇宙航行、近代物理", "source":  "3年汇编·专题07", "img":  "images/asm3/t07/a0701.png", "w":  1264, "wmm":  175.3, "answer":  "", "ansImg":  "images/asm3/t07/ans/a0701.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img207", "type":  "single", "level":  3, "topic":  "万有引力与宇宙航行、近代物理", "source":  "3年汇编·专题07", "img":  "images/asm3/t07/a0702.png", "w":  1264, "wmm":  175.3, "answer":  "", "ansImg":  "images/asm3/t07/ans/a0702.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img208", "type":  "single", "level":  3, "topic":  "万有引力与宇宙航行、近代物理", "source":  "3年汇编·专题07", "img":  "images/asm3/t07/a0703.png", "w":  1264, "wmm":  175.3, "answer":  "", "ansImg":  "images/asm3/t07/ans/a0703.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img209", "type":  "single", "level":  3, "topic":  "万有引力与宇宙航行、近代物理", "source":  "3年汇编·专题07", "img":  "images/asm3/t07/a0704.png", "w":  1264, "wmm":  175.3, "answer":  "", "ansImg":  "images/asm3/t07/ans/a0704.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img210", "type":  "single", "level":  2, "topic":  "万有引力与宇宙航行、近代物理", "source":  "3年汇编·专题07", "img":  "images/asm3/t07/a0705.png", "w":  1264, "wmm":  175.3, "answer":  "", "ansImg":  "images/asm3/t07/ans/a0705.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img211", "type":  "single", "level":  3, "topic":  "万有引力与宇宙航行、近代物理", "source":  "3年汇编·专题07", "img":  "images/asm3/t07/a0706.png", "w":  1264, "wmm":  175.3, "answer":  "", "ansImg":  "images/asm3/t07/ans/a0706.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img212", "type":  "single", "level":  3, "topic":  "万有引力与宇宙航行、近代物理", "source":  "3年汇编·专题07", "img":  "images/asm3/t07/a0707.png", "w":  1264, "wmm":  175.3, "answer":  "", "ansImg":  "images/asm3/t07/ans/a0707.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img213", "type":  "single", "level":  3, "topic":  "万有引力与宇宙航行、近代物理", "source":  "3年汇编·专题07", "img":  "images/asm3/t07/a0708.png", "w":  1264, "wmm":  175.3, "answer":  "", "ansImg":  "images/asm3/t07/ans/a0708.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img214", "type":  "single", "level":  2, "topic":  "万有引力与宇宙航行、近代物理", "source":  "3年汇编·专题07", "img":  "images/asm3/t07/a0709.png", "w":  1264, "wmm":  175.3, "answer":  "", "ansImg":  "images/asm3/t07/ans/a0709.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img215", "type":  "calc", "level":  2, "topic":  "万有引力与宇宙航行、近代物理", "source":  "3年汇编·专题07", "img":  "images/asm3/t07/a0710.png", "w":  1264, "wmm":  175.3, "answer":  "", "ansImg":  "images/asm3/t07/ans/a0710.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img216", "type":  "single", "level":  2, "topic":  "万有引力与宇宙航行、近代物理", "source":  "3年汇编·专题07", "img":  "images/asm3/t07/a0711.png", "w":  1264, "wmm":  175.3, "answer":  "", "ansImg":  "images/asm3/t07/ans/a0711.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img217", "type":  "single", "level":  2, "topic":  "万有引力与宇宙航行、近代物理", "source":  "3年汇编·专题07", "img":  "images/asm3/t07/a0712.png", "w":  1264, "wmm":  175.3, "answer":  "", "ansImg":  "images/asm3/t07/ans/a0712.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img218", "type":  "single", "level":  2, "topic":  "万有引力与宇宙航行、近代物理", "source":  "3年汇编·专题07", "img":  "images/asm3/t07/a0713.png", "w":  1264, "wmm":  175.3, "answer":  "", "ansImg":  "images/asm3/t07/ans/a0713.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img219", "type":  "single", "level":  2, "topic":  "万有引力与宇宙航行、近代物理", "source":  "3年汇编·专题07", "img":  "images/asm3/t07/a0714.png", "w":  1264, "wmm":  175.3, "answer":  "", "ansImg":  "images/asm3/t07/ans/a0714.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img220", "type":  "single", "level":  3, "topic":  "万有引力与宇宙航行、近代物理", "source":  "3年汇编·专题07", "img":  "images/asm3/t07/a0715.png", "w":  1264, "wmm":  175.3, "answer":  "", "ansImg":  "images/asm3/t07/ans/a0715.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img221", "type":  "single", "level":  2, "topic":  "万有引力与宇宙航行、近代物理", "source":  "3年汇编·专题07", "img":  "images/asm3/t07/a0716.png", "w":  1264, "wmm":  175.3, "answer":  "", "ansImg":  "images/asm3/t07/ans/a0716.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img222", "type":  "single", "level":  1, "topic":  "万有引力与宇宙航行、近代物理", "source":  "3年汇编·专题07", "img":  "images/asm3/t07/a0717.png", "w":  1264, "wmm":  175.3, "answer":  "", "ansImg":  "images/asm3/t07/ans/a0717.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img223", "type":  "single", "level":  2, "topic":  "万有引力与宇宙航行、近代物理", "source":  "3年汇编·专题07", "img":  "images/asm3/t07/a0718.png", "w":  1264, "wmm":  175.3, "answer":  "", "ansImg":  "images/asm3/t07/ans/a0718.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img224", "type":  "multi", "level":  3, "topic":  "万有引力与宇宙航行、近代物理", "source":  "3年汇编·专题07", "img":  "images/asm3/t07/a0719.png", "w":  1264, "wmm":  175.3, "answer":  "", "ansImg":  "images/asm3/t07/ans/a0719.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img225", "type":  "exp", "level":  1, "topic":  "物理实验（力学、电学、热学）", "source":  "3年汇编·专题08", "img":  "images/asm3/t08/a0801.png", "w":  1285, "wmm":  178.1, "answer":  "", "ansImg":  "images/asm3/t08/ans/a0801.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img226", "type":  "exp", "level":  2, "topic":  "物理实验（力学、电学、热学）", "source":  "3年汇编·专题08", "img":  "images/asm3/t08/a0802.png", "w":  1285, "wmm":  178.1, "answer":  "", "ansImg":  "images/asm3/t08/ans/a0802.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img227", "type":  "exp", "level":  2, "topic":  "物理实验（力学、电学、热学）", "source":  "3年汇编·专题08", "img":  "images/asm3/t08/a0803.png", "w":  1285, "wmm":  178.1, "answer":  "", "ansImg":  "images/asm3/t08/ans/a0803.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img228", "type":  "exp", "level":  2, "topic":  "物理实验（力学、电学、热学）", "source":  "3年汇编·专题08", "img":  "images/asm3/t08/a0804.png", "w":  1285, "wmm":  178.1, "answer":  "", "ansImg":  "images/asm3/t08/ans/a0804.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img229", "type":  "exp", "level":  2, "topic":  "物理实验（力学、电学、热学）", "source":  "3年汇编·专题08", "img":  "images/asm3/t08/a0805.png", "w":  1285, "wmm":  178.1, "answer":  "", "ansImg":  "images/asm3/t08/ans/a0805.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img230", "type":  "exp", "level":  2, "topic":  "物理实验（力学、电学、热学）", "source":  "3年汇编·专题08", "img":  "images/asm3/t08/a0806.png", "w":  1285, "wmm":  178.1, "answer":  "", "ansImg":  "images/asm3/t08/ans/a0806.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img231", "type":  "exp", "level":  3, "topic":  "物理实验（力学、电学、热学）", "source":  "3年汇编·专题08", "img":  "images/asm3/t08/a0807.png", "w":  1285, "wmm":  178.1, "answer":  "", "ansImg":  "images/asm3/t08/ans/a0807.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img232", "type":  "exp", "level":  3, "topic":  "物理实验（力学、电学、热学）", "source":  "3年汇编·专题08", "img":  "images/asm3/t08/a0808.png", "w":  1285, "wmm":  178.1, "answer":  "", "ansImg":  "images/asm3/t08/ans/a0808.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img233", "type":  "exp", "level":  2, "topic":  "物理实验（力学、电学、热学）", "source":  "3年汇编·专题08", "img":  "images/asm3/t08/a0809.png", "w":  1285, "wmm":  178.1, "answer":  "", "ansImg":  "images/asm3/t08/ans/a0809.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img234", "type":  "exp", "level":  3, "topic":  "物理实验（力学、电学、热学）", "source":  "3年汇编·专题08", "img":  "images/asm3/t08/a0810.png", "w":  1285, "wmm":  178.1, "answer":  "", "ansImg":  "images/asm3/t08/ans/a0810.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img235", "type":  "exp", "level":  2, "topic":  "物理实验（力学、电学、热学）", "source":  "3年汇编·专题08", "img":  "images/asm3/t08/a0811.png", "w":  1285, "wmm":  178.1, "answer":  "", "ansImg":  "images/asm3/t08/ans/a0811.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img236", "type":  "exp", "level":  2, "topic":  "物理实验（力学、电学、热学）", "source":  "3年汇编·专题08", "img":  "images/asm3/t08/a0812.png", "w":  1285, "wmm":  178.1, "answer":  "", "ansImg":  "images/asm3/t08/ans/a0812.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img237", "type":  "exp", "level":  3, "topic":  "物理实验（力学、电学、热学）", "source":  "3年汇编·专题08", "img":  "images/asm3/t08/a0813.png", "w":  1285, "wmm":  178.1, "answer":  "", "ansImg":  "images/asm3/t08/ans/a0813.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img238", "type":  "exp", "level":  3, "topic":  "物理实验（力学、电学、热学）", "source":  "3年汇编·专题08", "img":  "images/asm3/t08/a0814.png", "w":  1285, "wmm":  178.1, "answer":  "", "ansImg":  "images/asm3/t08/ans/a0814.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img239", "type":  "exp", "level":  3, "topic":  "物理实验（力学、电学、热学）", "source":  "3年汇编·专题08", "img":  "images/asm3/t08/a0815.png", "w":  1285, "wmm":  178.1, "answer":  "", "ansImg":  "images/asm3/t08/ans/a0815.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img240", "type":  "exp", "level":  3, "topic":  "物理实验（力学、电学、热学）", "source":  "3年汇编·专题08", "img":  "images/asm3/t08/a0816.png", "w":  1285, "wmm":  178.1, "answer":  "", "ansImg":  "images/asm3/t08/ans/a0816.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img241", "type":  "exp", "level":  3, "topic":  "物理实验（力学、电学、热学）", "source":  "3年汇编·专题08", "img":  "images/asm3/t08/a0817.png", "w":  1285, "wmm":  178.1, "answer":  "", "ansImg":  "images/asm3/t08/ans/a0817.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img242", "type":  "exp", "level":  2, "topic":  "物理实验（力学、电学、热学）", "source":  "3年汇编·专题08", "img":  "images/asm3/t08/a0818.png", "w":  1285, "wmm":  178.1, "answer":  "", "ansImg":  "images/asm3/t08/ans/a0818.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img243", "type":  "exp", "level":  3, "topic":  "物理实验（力学、电学、热学）", "source":  "3年汇编·专题08", "img":  "images/asm3/t08/a0819.png", "w":  1285, "wmm":  178.1, "answer":  "", "ansImg":  "images/asm3/t08/ans/a0819.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img244", "type":  "exp", "level":  3, "topic":  "物理实验（力学、电学、热学）", "source":  "3年汇编·专题08", "img":  "images/asm3/t08/a0820.png", "w":  1285, "wmm":  178.1, "answer":  "", "ansImg":  "images/asm3/t08/ans/a0820.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img245", "type":  "exp", "level":  2, "topic":  "物理实验（力学、电学、热学）", "source":  "3年汇编·专题08", "img":  "images/asm3/t08/a0821.png", "w":  1285, "wmm":  178.1, "answer":  "", "ansImg":  "images/asm3/t08/ans/a0821.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img246", "type":  "exp", "level":  3, "topic":  "物理实验（力学、电学、热学）", "source":  "3年汇编·专题08", "img":  "images/asm3/t08/a0822.png", "w":  1285, "wmm":  178.1, "answer":  "", "ansImg":  "images/asm3/t08/ans/a0822.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img247", "type":  "exp", "level":  3, "topic":  "物理实验（力学、电学、热学）", "source":  "3年汇编·专题08", "img":  "images/asm3/t08/a0823.png", "w":  1285, "wmm":  178.1, "answer":  "", "ansImg":  "images/asm3/t08/ans/a0823.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img248", "type":  "exp", "level":  2, "topic":  "物理实验（力学、电学、热学）", "source":  "3年汇编·专题08", "img":  "images/asm3/t08/a0824.png", "w":  1285, "wmm":  178.1, "answer":  "", "ansImg":  "images/asm3/t08/ans/a0824.png", "analysis":  "", "stem":  "", "options":  []},
+  {"id":  "img249", "type":  "exp", "level":  3, "topic":  "物理实验（力学、电学、热学）", "source":  "3年汇编·专题08", "img":  "images/asm3/t08/a0825.png", "w":  1285, "wmm":  178.1, "answer":  "", "ansImg":  "images/asm3/t08/ans/a0825.png", "analysis":  "", "stem":  "", "options":  []}
+];
+
+
+/* ===== 十年真题分类汇编（全国通用）·物理实验专题：185 题原题截图 ===== */
+var IMG_BANK3 = [
+  {"id": "img250", "source": "10年汇编·专题38力学实验（一）", "img": "images/exp10/t38/e3801.png", "type": "exp", "level": 1, "topic": "考点1 测定匀变速直线运动加速度", "answer": "", "ansImg": "images/exp10/t38/ans/e3801.png", "w": 1271, "wmm": 176.2, "hmm": 93.8},
+  {"id": "img251", "source": "10年汇编·专题38力学实验（一）", "img": "images/exp10/t38/e3802.png", "type": "exp", "level": 2, "topic": "考点1 测定匀变速直线运动加速度", "answer": "", "ansImg": "images/exp10/t38/ans/e3802.png", "w": 1271, "wmm": 176.2, "hmm": 193.9},
+  {"id": "img252", "source": "10年汇编·专题38力学实验（一）", "img": "images/exp10/t38/e3803.png", "type": "exp", "level": 2, "topic": "考点1 测定匀变速直线运动加速度", "answer": "", "ansImg": "images/exp10/t38/ans/e3803.png", "w": 1271, "wmm": 176.2, "hmm": 203.1},
+  {"id": "img253", "source": "10年汇编·专题38力学实验（一）", "img": "images/exp10/t38/e3804.png", "type": "exp", "level": 2, "topic": "考点1 测定匀变速直线运动加速度", "answer": "", "ansImg": "images/exp10/t38/ans/e3804.png", "w": 1271, "wmm": 176.2, "hmm": 212.2},
+  {"id": "img254", "source": "10年汇编·专题38力学实验（一）", "img": "images/exp10/t38/e3805.png", "type": "exp", "level": 2, "topic": "考点1 测定匀变速直线运动加速度", "answer": "", "ansImg": "images/exp10/t38/ans/e3805.png", "w": 1271, "wmm": 176.2, "hmm": 179.2},
+  {"id": "img255", "source": "10年汇编·专题38力学实验（一）", "img": "images/exp10/t38/e3806.png", "type": "exp", "level": 2, "topic": "考点1 测定匀变速直线运动加速度", "answer": "", "ansImg": "images/exp10/t38/ans/e3806.png", "w": 1271, "wmm": 176.2, "hmm": 174.1},
+  {"id": "img256", "source": "10年汇编·专题38力学实验（一）", "img": "images/exp10/t38/e3807.png", "type": "exp", "level": 3, "topic": "考点1 测定匀变速直线运动加速度", "answer": "", "ansImg": "images/exp10/t38/ans/e3807.png", "w": 1271, "wmm": 176.2, "hmm": 276.5},
+  {"id": "img257", "source": "10年汇编·专题38力学实验（一）", "img": "images/exp10/t38/e3808.png", "type": "exp", "level": 1, "topic": "考点1 测定匀变速直线运动加速度", "answer": "", "ansImg": "images/exp10/t38/ans/e3808.png", "w": 1271, "wmm": 176.2, "hmm": 140.9},
+  {"id": "img258", "source": "10年汇编·专题38力学实验（一）", "img": "images/exp10/t38/e3809.png", "type": "exp", "level": 3, "topic": "考点1 测定匀变速直线运动加速度", "answer": "", "ansImg": "images/exp10/t38/ans/e3809.png", "w": 1271, "wmm": 176.2, "hmm": 233.7},
+  {"id": "img259", "source": "10年汇编·专题38力学实验（一）", "img": "images/exp10/t38/e3810.png", "type": "exp", "level": 1, "topic": "考点1 测定匀变速直线运动加速度", "answer": "", "ansImg": "images/exp10/t38/ans/e3810.png", "w": 1271, "wmm": 176.2, "hmm": 72.0},
+  {"id": "img260", "source": "10年汇编·专题38力学实验（一）", "img": "images/exp10/t38/e3811.png", "type": "exp", "level": 1, "topic": "考点1 测定匀变速直线运动加速度", "answer": "", "ansImg": "images/exp10/t38/ans/e3811.png", "w": 1271, "wmm": 176.2, "hmm": 95.8},
+  {"id": "img261", "source": "10年汇编·专题38力学实验（一）", "img": "images/exp10/t38/e3812.png", "type": "exp", "level": 1, "topic": "考点1 测定匀变速直线运动加速度", "answer": "", "ansImg": "images/exp10/t38/ans/e3812.png", "w": 1271, "wmm": 176.2, "hmm": 133.1},
+  {"id": "img262", "source": "10年汇编·专题38力学实验（一）", "img": "images/exp10/t38/e3813.png", "type": "exp", "level": 1, "topic": "考点1 测定匀变速直线运动加速度", "answer": "", "ansImg": "images/exp10/t38/ans/e3813.png", "w": 1271, "wmm": 176.2, "hmm": 156.0},
+  {"id": "img263", "source": "10年汇编·专题38力学实验（一）", "img": "images/exp10/t38/e3814.png", "type": "exp", "level": 1, "topic": "考点1 测定匀变速直线运动加速度", "answer": "", "ansImg": "images/exp10/t38/ans/e3814.png", "w": 1271, "wmm": 176.2, "hmm": 153.5},
+  {"id": "img264", "source": "10年汇编·专题38力学实验（一）", "img": "images/exp10/t38/e3815.png", "type": "exp", "level": 1, "topic": "考点1 测定匀变速直线运动加速度", "answer": "", "ansImg": "images/exp10/t38/ans/e3815.png", "w": 1271, "wmm": 176.2, "hmm": 68.3},
+  {"id": "img265", "source": "10年汇编·专题38力学实验（一）", "img": "images/exp10/t38/e3816.png", "type": "exp", "level": 3, "topic": "考点1 测定匀变速直线运动加速度", "answer": "", "ansImg": "images/exp10/t38/ans/e3816.png", "w": 1271, "wmm": 176.2, "hmm": 377.9},
+  {"id": "img266", "source": "10年汇编·专题38力学实验（一）", "img": "images/exp10/t38/e3817.png", "type": "exp", "level": 2, "topic": "考点1 测定匀变速直线运动加速度", "answer": "", "ansImg": "images/exp10/t38/ans/e3817.png", "w": 1271, "wmm": 176.2, "hmm": 212.5},
+  {"id": "img267", "source": "10年汇编·专题38力学实验（一）", "img": "images/exp10/t38/e3818.png", "type": "exp", "level": 1, "topic": "考点2 探究弹簧弹力与型变量的关系", "answer": "", "ansImg": "images/exp10/t38/ans/e3818.png", "w": 1271, "wmm": 176.2, "hmm": 151.7},
+  {"id": "img268", "source": "10年汇编·专题38力学实验（一）", "img": "images/exp10/t38/e3819.png", "type": "exp", "level": 1, "topic": "考点2 探究弹簧弹力与型变量的关系", "answer": "", "ansImg": "images/exp10/t38/ans/e3819.png", "w": 1271, "wmm": 176.2, "hmm": 123.3},
+  {"id": "img269", "source": "10年汇编·专题38力学实验（一）", "img": "images/exp10/t38/e3820.png", "type": "exp", "level": 1, "topic": "考点2 探究弹簧弹力与型变量的关系", "answer": "", "ansImg": "images/exp10/t38/ans/e3820.png", "w": 1271, "wmm": 176.2, "hmm": 134.4},
+  {"id": "img270", "source": "10年汇编·专题38力学实验（一）", "img": "images/exp10/t38/e3821.png", "type": "exp", "level": 3, "topic": "考点2 探究弹簧弹力与型变量的关系", "answer": "", "ansImg": "images/exp10/t38/ans/e3821.png", "w": 1271, "wmm": 176.2, "hmm": 237.6},
+  {"id": "img271", "source": "10年汇编·专题38力学实验（一）", "img": "images/exp10/t38/e3822.png", "type": "exp", "level": 2, "topic": "考点2 探究弹簧弹力与型变量的关系", "answer": "", "ansImg": "images/exp10/t38/ans/e3822.png", "w": 1271, "wmm": 176.2, "hmm": 170.9},
+  {"id": "img272", "source": "10年汇编·专题38力学实验（一）", "img": "images/exp10/t38/e3823.png", "type": "exp", "level": 3, "topic": "考点2 探究弹簧弹力与型变量的关系", "answer": "", "ansImg": "images/exp10/t38/ans/e3823.png", "w": 1271, "wmm": 176.2, "hmm": 270.9},
+  {"id": "img273", "source": "10年汇编·专题38力学实验（一）", "img": "images/exp10/t38/e3824.png", "type": "exp", "level": 1, "topic": "考点2 探究弹簧弹力与型变量的关系", "answer": "", "ansImg": "images/exp10/t38/ans/e3824.png", "w": 1271, "wmm": 176.2, "hmm": 145.3},
+  {"id": "img274", "source": "10年汇编·专题38力学实验（一）", "img": "images/exp10/t38/e3825.png", "type": "exp", "level": 3, "topic": "考点3 验证力的平行四边形定则", "answer": "", "ansImg": "images/exp10/t38/ans/e3825.png", "w": 1271, "wmm": 176.2, "hmm": 261.8},
+  {"id": "img275", "source": "10年汇编·专题38力学实验（一）", "img": "images/exp10/t38/e3826.png", "type": "exp", "level": 2, "topic": "考点3 验证力的平行四边形定则", "answer": "", "ansImg": "images/exp10/t38/ans/e3826.png", "w": 1271, "wmm": 176.2, "hmm": 176.0},
+  {"id": "img276", "source": "10年汇编·专题38力学实验（一）", "img": "images/exp10/t38/e3827.png", "type": "exp", "level": 1, "topic": "考点3 验证力的平行四边形定则", "answer": "", "ansImg": "images/exp10/t38/ans/e3827.png", "w": 1271, "wmm": 176.2, "hmm": 143.7},
+  {"id": "img277", "source": "10年汇编·专题38力学实验（一）", "img": "images/exp10/t38/e3828.png", "type": "exp", "level": 1, "topic": "考点3 验证力的平行四边形定则", "answer": "", "ansImg": "images/exp10/t38/ans/e3828.png", "w": 1271, "wmm": 176.2, "hmm": 128.7},
+  {"id": "img278", "source": "10年汇编·专题38力学实验（一）", "img": "images/exp10/t38/e3829.png", "type": "exp", "level": 2, "topic": "考点3 验证力的平行四边形定则", "answer": "", "ansImg": "images/exp10/t38/ans/e3829.png", "w": 1271, "wmm": 176.2, "hmm": 178.9},
+  {"id": "img279", "source": "10年汇编·专题38力学实验（一）", "img": "images/exp10/t38/e3830.png", "type": "exp", "level": 1, "topic": "考点3 验证力的平行四边形定则", "answer": "", "ansImg": "images/exp10/t38/ans/e3830.png", "w": 1271, "wmm": 176.2, "hmm": 160.2},
+  {"id": "img280", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3901.png", "type": "exp", "level": 3, "topic": "考点1 研究平抛运动", "answer": "", "ansImg": "images/exp10/t39/ans/e3901.png", "w": 1284, "wmm": 178.0, "hmm": 237.1},
+  {"id": "img281", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3902.png", "type": "exp", "level": 1, "topic": "考点1 研究平抛运动", "answer": "", "ansImg": "images/exp10/t39/ans/e3902.png", "w": 1284, "wmm": 178.0, "hmm": 102.7},
+  {"id": "img282", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3903.png", "type": "exp", "level": 2, "topic": "考点1 研究平抛运动", "answer": "", "ansImg": "images/exp10/t39/ans/e3903.png", "w": 1284, "wmm": 178.0, "hmm": 193.1},
+  {"id": "img283", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3904.png", "type": "exp", "level": 3, "topic": "考点1 研究平抛运动", "answer": "", "ansImg": "images/exp10/t39/ans/e3904.png", "w": 1284, "wmm": 178.0, "hmm": 239.1},
+  {"id": "img284", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3905.png", "type": "exp", "level": 3, "topic": "考点1 研究平抛运动", "answer": "", "ansImg": "images/exp10/t39/ans/e3905.png", "w": 1284, "wmm": 178.0, "hmm": 278.2},
+  {"id": "img285", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3906.png", "type": "exp", "level": 3, "topic": "考点1 研究平抛运动", "answer": "", "ansImg": "images/exp10/t39/ans/e3906.png", "w": 1284, "wmm": 178.0, "hmm": 386.6},
+  {"id": "img286", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3907.png", "type": "exp", "level": 2, "topic": "考点1 研究平抛运动", "answer": "", "ansImg": "images/exp10/t39/ans/e3907.png", "w": 1284, "wmm": 178.0, "hmm": 182.0},
+  {"id": "img287", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3908.png", "type": "exp", "level": 3, "topic": "考点2 研究机械能守恒定律", "answer": "", "ansImg": "images/exp10/t39/ans/e3908.png", "w": 1284, "wmm": 178.0, "hmm": 278.8},
+  {"id": "img288", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3909.png", "type": "exp", "level": 2, "topic": "考点2 研究机械能守恒定律", "answer": "", "ansImg": "images/exp10/t39/ans/e3909.png", "w": 1284, "wmm": 178.0, "hmm": 192.8},
+  {"id": "img289", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3910.png", "type": "exp", "level": 3, "topic": "考点2 研究机械能守恒定律", "answer": "", "ansImg": "images/exp10/t39/ans/e3910.png", "w": 1284, "wmm": 178.0, "hmm": 324.8},
+  {"id": "img290", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3911.png", "type": "exp", "level": 3, "topic": "考点2 研究机械能守恒定律", "answer": "", "ansImg": "images/exp10/t39/ans/e3911.png", "w": 1284, "wmm": 178.0, "hmm": 430.7},
+  {"id": "img291", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3912.png", "type": "exp", "level": 3, "topic": "考点2 研究机械能守恒定律", "answer": "", "ansImg": "images/exp10/t39/ans/e3912.png", "w": 1284, "wmm": 178.0, "hmm": 321.3},
+  {"id": "img292", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3913.png", "type": "exp", "level": 3, "topic": "考点2 研究机械能守恒定律", "answer": "", "ansImg": "images/exp10/t39/ans/e3913.png", "w": 1284, "wmm": 178.0, "hmm": 290.5},
+  {"id": "img293", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3914.png", "type": "exp", "level": 1, "topic": "考点2 研究机械能守恒定律", "answer": "", "ansImg": "images/exp10/t39/ans/e3914.png", "w": 1284, "wmm": 178.0, "hmm": 150.9},
+  {"id": "img294", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3915.png", "type": "exp", "level": 2, "topic": "考点2 研究机械能守恒定律", "answer": "", "ansImg": "images/exp10/t39/ans/e3915.png", "w": 1284, "wmm": 178.0, "hmm": 181.1},
+  {"id": "img295", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3916.png", "type": "exp", "level": 2, "topic": "考点2 研究机械能守恒定律", "answer": "", "ansImg": "images/exp10/t39/ans/e3916.png", "w": 1284, "wmm": 178.0, "hmm": 192.8},
+  {"id": "img296", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3917.png", "type": "exp", "level": 1, "topic": "考点2 研究机械能守恒定律", "answer": "", "ansImg": "images/exp10/t39/ans/e3917.png", "w": 1284, "wmm": 178.0, "hmm": 148.9},
+  {"id": "img297", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3918.png", "type": "exp", "level": 3, "topic": "考点2 研究机械能守恒定律", "answer": "", "ansImg": "images/exp10/t39/ans/e3918.png", "w": 1284, "wmm": 178.0, "hmm": 300.2},
+  {"id": "img298", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3919.png", "type": "exp", "level": 3, "topic": "考点2 研究机械能守恒定律", "answer": "", "ansImg": "images/exp10/t39/ans/e3919.png", "w": 1284, "wmm": 178.0, "hmm": 250.5},
+  {"id": "img299", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3920.png", "type": "exp", "level": 1, "topic": "考点2 研究机械能守恒定律", "answer": "", "ansImg": "images/exp10/t39/ans/e3920.png", "w": 1284, "wmm": 178.0, "hmm": 150.9},
+  {"id": "img300", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3921.png", "type": "exp", "level": 2, "topic": "考点2 研究机械能守恒定律", "answer": "", "ansImg": "images/exp10/t39/ans/e3921.png", "w": 1284, "wmm": 178.0, "hmm": 203.9},
+  {"id": "img301", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3922.png", "type": "exp", "level": 2, "topic": "考点2 研究机械能守恒定律", "answer": "", "ansImg": "images/exp10/t39/ans/e3922.png", "w": 1284, "wmm": 178.0, "hmm": 204.0},
+  {"id": "img302", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3923.png", "type": "exp", "level": 2, "topic": "考点3 研究动量守恒定律", "answer": "", "ansImg": "images/exp10/t39/ans/e3923.png", "w": 1284, "wmm": 178.0, "hmm": 209.4},
+  {"id": "img303", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3924.png", "type": "exp", "level": 2, "topic": "考点3 研究动量守恒定律", "answer": "", "ansImg": "images/exp10/t39/ans/e3924.png", "w": 1284, "wmm": 178.0, "hmm": 179.7},
+  {"id": "img304", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3925.png", "type": "exp", "level": 3, "topic": "考点3 研究动量守恒定律", "answer": "", "ansImg": "images/exp10/t39/ans/e3925.png", "w": 1284, "wmm": 178.0, "hmm": 269.1},
+  {"id": "img305", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3926.png", "type": "exp", "level": 2, "topic": "考点3 研究动量守恒定律", "answer": "", "ansImg": "images/exp10/t39/ans/e3926.png", "w": 1284, "wmm": 178.0, "hmm": 170.9},
+  {"id": "img306", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3927.png", "type": "exp", "level": 2, "topic": "考点3 研究动量守恒定律", "answer": "", "ansImg": "images/exp10/t39/ans/e3927.png", "w": 1284, "wmm": 178.0, "hmm": 172.8},
+  {"id": "img307", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3928.png", "type": "exp", "level": 1, "topic": "考点3 研究动量守恒定律", "answer": "", "ansImg": "images/exp10/t39/ans/e3928.png", "w": 1284, "wmm": 178.0, "hmm": 154.2},
+  {"id": "img308", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3929.png", "type": "exp", "level": 2, "topic": "考点3 研究动量守恒定律", "answer": "", "ansImg": "images/exp10/t39/ans/e3929.png", "w": 1284, "wmm": 178.0, "hmm": 184.3},
+  {"id": "img309", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3930.png", "type": "exp", "level": 3, "topic": "考点3 研究动量守恒定律", "answer": "", "ansImg": "images/exp10/t39/ans/e3930.png", "w": 1284, "wmm": 178.0, "hmm": 234.4},
+  {"id": "img310", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3931.png", "type": "exp", "level": 1, "topic": "考点3 研究动量守恒定律", "answer": "", "ansImg": "images/exp10/t39/ans/e3931.png", "w": 1284, "wmm": 178.0, "hmm": 115.1},
+  {"id": "img311", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3932.png", "type": "exp", "level": 2, "topic": "考点4 用单摆测定重力加速度", "answer": "", "ansImg": "images/exp10/t39/ans/e3932.png", "w": 1284, "wmm": 178.0, "hmm": 191.1},
+  {"id": "img312", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3933.png", "type": "exp", "level": 1, "topic": "考点4 用单摆测定重力加速度", "answer": "", "ansImg": "images/exp10/t39/ans/e3933.png", "w": 1284, "wmm": 178.0, "hmm": 126.9},
+  {"id": "img313", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3934.png", "type": "exp", "level": 1, "topic": "考点4 用单摆测定重力加速度", "answer": "", "ansImg": "images/exp10/t39/ans/e3934.png", "w": 1284, "wmm": 178.0, "hmm": 128.7},
+  {"id": "img314", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3935.png", "type": "exp", "level": 1, "topic": "考点4 用单摆测定重力加速度", "answer": "", "ansImg": "images/exp10/t39/ans/e3935.png", "w": 1284, "wmm": 178.0, "hmm": 94.0},
+  {"id": "img315", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3936.png", "type": "exp", "level": 1, "topic": "考点4 用单摆测定重力加速度", "answer": "", "ansImg": "images/exp10/t39/ans/e3936.png", "w": 1284, "wmm": 178.0, "hmm": 49.0},
+  {"id": "img316", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3937.png", "type": "exp", "level": 1, "topic": "考点4 用单摆测定重力加速度", "answer": "", "ansImg": "images/exp10/t39/ans/e3937.png", "w": 1284, "wmm": 178.0, "hmm": 101.3},
+  {"id": "img317", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3938.png", "type": "exp", "level": 3, "topic": "考点4 用单摆测定重力加速度", "answer": "", "ansImg": "images/exp10/t39/ans/e3938.png", "w": 1284, "wmm": 178.0, "hmm": 234.2},
+  {"id": "img318", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3939.png", "type": "exp", "level": 3, "topic": "考点4 用单摆测定重力加速度", "answer": "", "ansImg": "images/exp10/t39/ans/e3939.png", "w": 1284, "wmm": 178.0, "hmm": 240.1},
+  {"id": "img319", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3940.png", "type": "exp", "level": 3, "topic": "考点4 用单摆测定重力加速度", "answer": "", "ansImg": "images/exp10/t39/ans/e3940.png", "w": 1284, "wmm": 178.0, "hmm": 281.5},
+  {"id": "img320", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3941.png", "type": "exp", "level": 2, "topic": "考点4 用单摆测定重力加速度", "answer": "", "ansImg": "images/exp10/t39/ans/e3941.png", "w": 1284, "wmm": 178.0, "hmm": 187.5},
+  {"id": "img321", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3942.png", "type": "exp", "level": 1, "topic": "考点4 用单摆测定重力加速度", "answer": "", "ansImg": "images/exp10/t39/ans/e3942.png", "w": 1284, "wmm": 178.0, "hmm": 151.4},
+  {"id": "img322", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3943.png", "type": "exp", "level": 1, "topic": "考点4 用单摆测定重力加速度", "answer": "", "ansImg": "images/exp10/t39/ans/e3943.png", "w": 1284, "wmm": 178.0, "hmm": 87.4},
+  {"id": "img323", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3944.png", "type": "exp", "level": 2, "topic": "考点4 用单摆测定重力加速度", "answer": "", "ansImg": "images/exp10/t39/ans/e3944.png", "w": 1284, "wmm": 178.0, "hmm": 165.4},
+  {"id": "img324", "source": "10年汇编·专题39力学实验（二）", "img": "images/exp10/t39/e3945.png", "type": "exp", "level": 1, "topic": "考点4 用单摆测定重力加速度", "answer": "", "ansImg": "images/exp10/t39/ans/e3945.png", "w": 1284, "wmm": 178.0, "hmm": 85.2},
+  {"id": "img325", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4001.png", "type": "exp", "level": 2, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4001.png", "w": 1284, "wmm": 178.1, "hmm": 182.1},
+  {"id": "img326", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4002.png", "type": "exp", "level": 3, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4002.png", "w": 1284, "wmm": 178.1, "hmm": 313.8},
+  {"id": "img327", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4003.png", "type": "exp", "level": 3, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4003.png", "w": 1284, "wmm": 178.1, "hmm": 223.5},
+  {"id": "img328", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4004.png", "type": "exp", "level": 3, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4004.png", "w": 1284, "wmm": 178.1, "hmm": 262.9},
+  {"id": "img329", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4005.png", "type": "exp", "level": 2, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4005.png", "w": 1284, "wmm": 178.1, "hmm": 215.6},
+  {"id": "img330", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4006.png", "type": "exp", "level": 2, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4006.png", "w": 1284, "wmm": 178.1, "hmm": 176.4},
+  {"id": "img331", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4007.png", "type": "exp", "level": 3, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4007.png", "w": 1284, "wmm": 178.1, "hmm": 223.0},
+  {"id": "img332", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4008.png", "type": "exp", "level": 3, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4008.png", "w": 1284, "wmm": 178.1, "hmm": 238.5},
+  {"id": "img333", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4009.png", "type": "exp", "level": 2, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4009.png", "w": 1284, "wmm": 178.1, "hmm": 217.8},
+  {"id": "img334", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4010.png", "type": "exp", "level": 3, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4010.png", "w": 1284, "wmm": 178.1, "hmm": 248.0},
+  {"id": "img335", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4011.png", "type": "exp", "level": 2, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4011.png", "w": 1284, "wmm": 178.1, "hmm": 179.9},
+  {"id": "img336", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4012.png", "type": "exp", "level": 3, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4012.png", "w": 1284, "wmm": 178.1, "hmm": 233.6},
+  {"id": "img337", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4013.png", "type": "exp", "level": 3, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4013.png", "w": 1284, "wmm": 178.1, "hmm": 242.5},
+  {"id": "img338", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4014.png", "type": "exp", "level": 3, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4014.png", "w": 1284, "wmm": 178.1, "hmm": 250.5},
+  {"id": "img339", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4015.png", "type": "exp", "level": 3, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4015.png", "w": 1284, "wmm": 178.1, "hmm": 253.4},
+  {"id": "img340", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4016.png", "type": "exp", "level": 3, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4016.png", "w": 1284, "wmm": 178.1, "hmm": 332.7},
+  {"id": "img341", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4017.png", "type": "exp", "level": 3, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4017.png", "w": 1284, "wmm": 178.1, "hmm": 220.5},
+  {"id": "img342", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4018.png", "type": "exp", "level": 1, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4018.png", "w": 1284, "wmm": 178.1, "hmm": 124.9},
+  {"id": "img343", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4019.png", "type": "exp", "level": 3, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4019.png", "w": 1284, "wmm": 178.1, "hmm": 225.5},
+  {"id": "img344", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4020.png", "type": "exp", "level": 3, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4020.png", "w": 1284, "wmm": 178.1, "hmm": 249.7},
+  {"id": "img345", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4021.png", "type": "exp", "level": 2, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4021.png", "w": 1284, "wmm": 178.1, "hmm": 202.6},
+  {"id": "img346", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4022.png", "type": "exp", "level": 1, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4022.png", "w": 1284, "wmm": 178.1, "hmm": 143.4},
+  {"id": "img347", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4023.png", "type": "exp", "level": 1, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4023.png", "w": 1284, "wmm": 178.1, "hmm": 161.8},
+  {"id": "img348", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4024.png", "type": "exp", "level": 2, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4024.png", "w": 1284, "wmm": 178.1, "hmm": 174.3},
+  {"id": "img349", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4025.png", "type": "exp", "level": 3, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4025.png", "w": 1284, "wmm": 178.1, "hmm": 248.0},
+  {"id": "img350", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4026.png", "type": "exp", "level": 2, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4026.png", "w": 1284, "wmm": 178.1, "hmm": 203.9},
+  {"id": "img351", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4027.png", "type": "exp", "level": 3, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4027.png", "w": 1284, "wmm": 178.1, "hmm": 367.4},
+  {"id": "img352", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4028.png", "type": "exp", "level": 3, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4028.png", "w": 1284, "wmm": 178.1, "hmm": 280.6},
+  {"id": "img353", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4029.png", "type": "exp", "level": 3, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4029.png", "w": 1284, "wmm": 178.1, "hmm": 219.6},
+  {"id": "img354", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4030.png", "type": "exp", "level": 2, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4030.png", "w": 1284, "wmm": 178.1, "hmm": 168.2},
+  {"id": "img355", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4031.png", "type": "exp", "level": 1, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4031.png", "w": 1284, "wmm": 178.1, "hmm": 89.9},
+  {"id": "img356", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4032.png", "type": "exp", "level": 2, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4032.png", "w": 1284, "wmm": 178.1, "hmm": 201.5},
+  {"id": "img357", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4033.png", "type": "exp", "level": 2, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4033.png", "w": 1284, "wmm": 178.1, "hmm": 190.2},
+  {"id": "img358", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4034.png", "type": "exp", "level": 1, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4034.png", "w": 1284, "wmm": 178.1, "hmm": 136.2},
+  {"id": "img359", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4035.png", "type": "exp", "level": 3, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4035.png", "w": 1284, "wmm": 178.1, "hmm": 250.8},
+  {"id": "img360", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4036.png", "type": "exp", "level": 2, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4036.png", "w": 1284, "wmm": 178.1, "hmm": 195.7},
+  {"id": "img361", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4037.png", "type": "exp", "level": 1, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4037.png", "w": 1284, "wmm": 178.1, "hmm": 128.7},
+  {"id": "img362", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4038.png", "type": "exp", "level": 1, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4038.png", "w": 1284, "wmm": 178.1, "hmm": 160.2},
+  {"id": "img363", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4038.png", "type": "exp", "level": 3, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4038.png", "w": 1284, "wmm": 178.1, "hmm": 292.7},
+  {"id": "img364", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4039.png", "type": "exp", "level": 1, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4039.png", "w": 1284, "wmm": 178.1, "hmm": 139.9},
+  {"id": "img365", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4040.png", "type": "exp", "level": 2, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4040.png", "w": 1284, "wmm": 178.1, "hmm": 198.2},
+  {"id": "img366", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4041.png", "type": "exp", "level": 1, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4041.png", "w": 1284, "wmm": 178.1, "hmm": 142.5},
+  {"id": "img367", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4042.png", "type": "exp", "level": 1, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4042.png", "w": 1284, "wmm": 178.1, "hmm": 120.6},
+  {"id": "img368", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4043.png", "type": "exp", "level": 1, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4043.png", "w": 1284, "wmm": 178.1, "hmm": 120.1},
+  {"id": "img369", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4044.png", "type": "exp", "level": 2, "topic": "考点1 测量电阻率", "answer": "", "ansImg": "images/exp10/t40/ans/e4044.png", "w": 1284, "wmm": 178.1, "hmm": 218.2},
+  {"id": "img370", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4045.png", "type": "exp", "level": 3, "topic": "考点2 多用电表", "answer": "", "ansImg": "images/exp10/t40/ans/e4045.png", "w": 1284, "wmm": 178.1, "hmm": 240.3},
+  {"id": "img371", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4046.png", "type": "exp", "level": 2, "topic": "考点2 多用电表", "answer": "", "ansImg": "images/exp10/t40/ans/e4046.png", "w": 1284, "wmm": 178.1, "hmm": 210.3},
+  {"id": "img372", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4047.png", "type": "exp", "level": 3, "topic": "考点2 多用电表", "answer": "", "ansImg": "images/exp10/t40/ans/e4047.png", "w": 1284, "wmm": 178.1, "hmm": 244.1},
+  {"id": "img373", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4048.png", "type": "exp", "level": 2, "topic": "考点2 多用电表", "answer": "", "ansImg": "images/exp10/t40/ans/e4048.png", "w": 1284, "wmm": 178.1, "hmm": 190.0},
+  {"id": "img374", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4049.png", "type": "exp", "level": 3, "topic": "考点2 多用电表", "answer": "", "ansImg": "images/exp10/t40/ans/e4049.png", "w": 1284, "wmm": 178.1, "hmm": 280.9},
+  {"id": "img375", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4050.png", "type": "exp", "level": 2, "topic": "考点2 多用电表", "answer": "", "ansImg": "images/exp10/t40/ans/e4050.png", "w": 1284, "wmm": 178.1, "hmm": 199.3},
+  {"id": "img376", "source": "10年汇编·专题40电学实验（一）", "img": "images/exp10/t40/e4051.png", "type": "exp", "level": 3, "topic": "考点2 多用电表", "answer": "", "ansImg": "images/exp10/t40/ans/e4051.png", "w": 1284, "wmm": 178.1, "hmm": 264.8},
+  {"id": "img377", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4101.png", "type": "exp", "level": 3, "topic": "考点1 测电源电动势和内电阻", "answer": "", "ansImg": "images/exp10/t41/ans/e4101.png", "w": 1285, "wmm": 178.1, "hmm": 254.7},
+  {"id": "img378", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4102.png", "type": "exp", "level": 3, "topic": "考点1 测电源电动势和内电阻", "answer": "", "ansImg": "images/exp10/t41/ans/e4102.png", "w": 1285, "wmm": 178.1, "hmm": 304.5},
+  {"id": "img379", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4103.png", "type": "exp", "level": 1, "topic": "考点1 测电源电动势和内电阻", "answer": "", "ansImg": "images/exp10/t41/ans/e4103.png", "w": 1285, "wmm": 178.1, "hmm": 90.2},
+  {"id": "img380", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4104.png", "type": "exp", "level": 2, "topic": "考点1 测电源电动势和内电阻", "answer": "", "ansImg": "images/exp10/t41/ans/e4104.png", "w": 1285, "wmm": 178.1, "hmm": 180.0},
+  {"id": "img381", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4105.png", "type": "exp", "level": 1, "topic": "考点1 测电源电动势和内电阻", "answer": "", "ansImg": "images/exp10/t41/ans/e4105.png", "w": 1285, "wmm": 178.1, "hmm": 146.2},
+  {"id": "img382", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4106.png", "type": "exp", "level": 3, "topic": "考点1 测电源电动势和内电阻", "answer": "", "ansImg": "images/exp10/t41/ans/e4106.png", "w": 1285, "wmm": 178.1, "hmm": 265.5},
+  {"id": "img383", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4107.png", "type": "exp", "level": 1, "topic": "考点1 测电源电动势和内电阻", "answer": "", "ansImg": "", "w": 1285, "wmm": 178.1, "hmm": 20.8},
+  {"id": "img384", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4108.png", "type": "exp", "level": 2, "topic": "考点1 测电源电动势和内电阻", "answer": "", "ansImg": "images/exp10/t41/ans/e4108.png", "w": 1285, "wmm": 178.1, "hmm": 170.2},
+  {"id": "img385", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4109.png", "type": "exp", "level": 1, "topic": "考点1 测电源电动势和内电阻", "answer": "", "ansImg": "images/exp10/t41/ans/e4109.png", "w": 1285, "wmm": 178.1, "hmm": 99.4},
+  {"id": "img386", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4110.png", "type": "exp", "level": 3, "topic": "考点1 测电源电动势和内电阻", "answer": "", "ansImg": "images/exp10/t41/ans/e4110.png", "w": 1285, "wmm": 178.1, "hmm": 248.0},
+  {"id": "img387", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4111.png", "type": "exp", "level": 2, "topic": "考点1 测电源电动势和内电阻", "answer": "", "ansImg": "images/exp10/t41/ans/e4111.png", "w": 1285, "wmm": 178.1, "hmm": 172.8},
+  {"id": "img388", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4112.png", "type": "exp", "level": 2, "topic": "考点1 测电源电动势和内电阻", "answer": "", "ansImg": "images/exp10/t41/ans/e4112.png", "w": 1285, "wmm": 178.1, "hmm": 173.5},
+  {"id": "img389", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4113.png", "type": "exp", "level": 3, "topic": "考点1 测电源电动势和内电阻", "answer": "", "ansImg": "images/exp10/t41/ans/e4113.png", "w": 1285, "wmm": 178.1, "hmm": 242.5},
+  {"id": "img390", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4114.png", "type": "exp", "level": 2, "topic": "考点1 测电源电动势和内电阻", "answer": "", "ansImg": "images/exp10/t41/ans/e4114.png", "w": 1285, "wmm": 178.1, "hmm": 182.1},
+  {"id": "img391", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4115.png", "type": "exp", "level": 3, "topic": "考点1 测电源电动势和内电阻", "answer": "", "ansImg": "images/exp10/t41/ans/e4115.png", "w": 1285, "wmm": 178.1, "hmm": 334.2},
+  {"id": "img392", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4116.png", "type": "exp", "level": 3, "topic": "考点1 测电源电动势和内电阻", "answer": "", "ansImg": "images/exp10/t41/ans/e4116.png", "w": 1285, "wmm": 178.1, "hmm": 308.7},
+  {"id": "img393", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4117.png", "type": "exp", "level": 2, "topic": "考点1 测电源电动势和内电阻", "answer": "", "ansImg": "images/exp10/t41/ans/e4117.png", "w": 1285, "wmm": 178.1, "hmm": 210.8},
+  {"id": "img394", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4118.png", "type": "exp", "level": 2, "topic": "考点1 测电源电动势和内电阻", "answer": "", "ansImg": "images/exp10/t41/ans/e4118.png", "w": 1285, "wmm": 178.1, "hmm": 178.1},
+  {"id": "img395", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4119.png", "type": "exp", "level": 2, "topic": "考点1 测电源电动势和内电阻", "answer": "", "ansImg": "images/exp10/t41/ans/e4119.png", "w": 1285, "wmm": 178.1, "hmm": 164.5},
+  {"id": "img396", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4120.png", "type": "exp", "level": 2, "topic": "考点1 测电源电动势和内电阻", "answer": "", "ansImg": "images/exp10/t41/ans/e4120.png", "w": 1285, "wmm": 178.1, "hmm": 201.1},
+  {"id": "img397", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4121.png", "type": "exp", "level": 3, "topic": "考点1 测电源电动势和内电阻", "answer": "", "ansImg": "images/exp10/t41/ans/e4121.png", "w": 1285, "wmm": 178.1, "hmm": 220.3},
+  {"id": "img398", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4122.png", "type": "exp", "level": 3, "topic": "考点1 测电源电动势和内电阻", "answer": "", "ansImg": "images/exp10/t41/ans/e4122.png", "w": 1285, "wmm": 178.1, "hmm": 356.0},
+  {"id": "img399", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4123.png", "type": "exp", "level": 1, "topic": "考点1 测电源电动势和内电阻", "answer": "", "ansImg": "images/exp10/t41/ans/e4123.png", "w": 1285, "wmm": 178.1, "hmm": 142.5},
+  {"id": "img400", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4124.png", "type": "exp", "level": 3, "topic": "考点1 测电源电动势和内电阻", "answer": "", "ansImg": "images/exp10/t41/ans/e4124.png", "w": 1285, "wmm": 178.1, "hmm": 295.4},
+  {"id": "img401", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4125.png", "type": "exp", "level": 2, "topic": "考点1 测电源电动势和内电阻", "answer": "", "ansImg": "images/exp10/t41/ans/e4125.png", "w": 1285, "wmm": 178.1, "hmm": 165.4},
+  {"id": "img402", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4126.png", "type": "exp", "level": 3, "topic": "考点1 测电源电动势和内电阻", "answer": "", "ansImg": "images/exp10/t41/ans/e4126.png", "w": 1285, "wmm": 178.1, "hmm": 226.0},
+  {"id": "img403", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4127.png", "type": "exp", "level": 2, "topic": "考点2 其他电学实验", "answer": "", "ansImg": "images/exp10/t41/ans/e4127.png", "w": 1285, "wmm": 178.1, "hmm": 206.7},
+  {"id": "img404", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4128.png", "type": "exp", "level": 1, "topic": "考点2 其他电学实验", "answer": "", "ansImg": "images/exp10/t41/ans/e4128.png", "w": 1285, "wmm": 178.1, "hmm": 101.2},
+  {"id": "img405", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4129.png", "type": "exp", "level": 1, "topic": "考点2 其他电学实验", "answer": "", "ansImg": "images/exp10/t41/ans/e4129.png", "w": 1285, "wmm": 178.1, "hmm": 138.9},
+  {"id": "img406", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4130.png", "type": "exp", "level": 1, "topic": "考点2 其他电学实验", "answer": "", "ansImg": "images/exp10/t41/ans/e4130.png", "w": 1285, "wmm": 178.1, "hmm": 115.5},
+  {"id": "img407", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4131.png", "type": "exp", "level": 3, "topic": "考点2 其他电学实验", "answer": "", "ansImg": "images/exp10/t41/ans/e4131.png", "w": 1285, "wmm": 178.1, "hmm": 250.8},
+  {"id": "img408", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4132.png", "type": "exp", "level": 3, "topic": "考点2 其他电学实验", "answer": "", "ansImg": "images/exp10/t41/ans/e4132.png", "w": 1285, "wmm": 178.1, "hmm": 328.5},
+  {"id": "img409", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4133.png", "type": "exp", "level": 2, "topic": "考点2 其他电学实验", "answer": "", "ansImg": "images/exp10/t41/ans/e4133.png", "w": 1285, "wmm": 178.1, "hmm": 165.4},
+  {"id": "img410", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4134.png", "type": "exp", "level": 1, "topic": "考点2 其他电学实验", "answer": "", "ansImg": "images/exp10/t41/ans/e4134.png", "w": 1285, "wmm": 178.1, "hmm": 87.4},
+  {"id": "img411", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4135.png", "type": "exp", "level": 3, "topic": "考点2 其他电学实验", "answer": "", "ansImg": "images/exp10/t41/ans/e4135.png", "w": 1285, "wmm": 178.1, "hmm": 248.6},
+  {"id": "img412", "source": "10年汇编·专题41电学实验（二）", "img": "images/exp10/t41/e4136.png", "type": "exp", "level": 2, "topic": "考点2 其他电学实验", "answer": "", "ansImg": "images/exp10/t41/ans/e4136.png", "w": 1285, "wmm": 178.1, "hmm": 217.1},
+  {"id": "img413", "source": "10年汇编·专题42热学和光学实验", "img": "images/exp10/t42/e4201.png", "type": "exp", "level": 1, "topic": "考点1 热学实验", "answer": "", "ansImg": "images/exp10/t42/ans/e4201.png", "w": 1285, "wmm": 178.2, "hmm": 115.8},
+  {"id": "img414", "source": "10年汇编·专题42热学和光学实验", "img": "images/exp10/t42/e4202.png", "type": "exp", "level": 1, "topic": "考点1 热学实验", "answer": "", "ansImg": "images/exp10/t42/ans/e4202.png", "w": 1285, "wmm": 178.2, "hmm": 153.6},
+  {"id": "img415", "source": "10年汇编·专题42热学和光学实验", "img": "images/exp10/t42/e4203.png", "type": "exp", "level": 1, "topic": "考点1 热学实验", "answer": "", "ansImg": "images/exp10/t42/ans/e4203.png", "w": 1285, "wmm": 178.2, "hmm": 115.5},
+  {"id": "img416", "source": "10年汇编·专题42热学和光学实验", "img": "images/exp10/t42/e4204.png", "type": "exp", "level": 3, "topic": "考点1 热学实验", "answer": "", "ansImg": "images/exp10/t42/ans/e4204.png", "w": 1285, "wmm": 178.2, "hmm": 339.4},
+  {"id": "img417", "source": "10年汇编·专题42热学和光学实验", "img": "images/exp10/t42/e4205.png", "type": "exp", "level": 2, "topic": "考点1 热学实验", "answer": "", "ansImg": "images/exp10/t42/ans/e4205.png", "w": 1285, "wmm": 178.2, "hmm": 206.8},
+  {"id": "img418", "source": "10年汇编·专题42热学和光学实验", "img": "images/exp10/t42/e4206.png", "type": "exp", "level": 2, "topic": "考点2 光学实验", "answer": "", "ansImg": "images/exp10/t42/ans/e4206.png", "w": 1285, "wmm": 178.2, "hmm": 200.7},
+  {"id": "img419", "source": "10年汇编·专题42热学和光学实验", "img": "images/exp10/t42/e4207.png", "type": "exp", "level": 1, "topic": "考点2 光学实验", "answer": "", "ansImg": "images/exp10/t42/ans/e4207.png", "w": 1285, "wmm": 178.2, "hmm": 149.5},
+  {"id": "img420", "source": "10年汇编·专题42热学和光学实验", "img": "images/exp10/t42/e4208.png", "type": "exp", "level": 1, "topic": "考点2 光学实验", "answer": "", "ansImg": "images/exp10/t42/ans/e4208.png", "w": 1285, "wmm": 178.2, "hmm": 160.6},
+  {"id": "img421", "source": "10年汇编·专题42热学和光学实验", "img": "images/exp10/t42/e4209.png", "type": "exp", "level": 3, "topic": "考点2 光学实验", "answer": "", "ansImg": "images/exp10/t42/ans/e4209.png", "w": 1285, "wmm": 178.2, "hmm": 233.2},
+  {"id": "img422", "source": "10年汇编·专题42热学和光学实验", "img": "images/exp10/t42/e4210.png", "type": "exp", "level": 1, "topic": "考点2 光学实验", "answer": "", "ansImg": "images/exp10/t42/ans/e4210.png", "w": 1285, "wmm": 178.2, "hmm": 132.4},
+  {"id": "img423", "source": "10年汇编·专题42热学和光学实验", "img": "images/exp10/t42/e4211.png", "type": "exp", "level": 1, "topic": "考点2 光学实验", "answer": "", "ansImg": "images/exp10/t42/ans/e4211.png", "w": 1285, "wmm": 178.2, "hmm": 49.0},
+  {"id": "img424", "source": "10年汇编·专题42热学和光学实验", "img": "images/exp10/t42/e4212.png", "type": "exp", "level": 2, "topic": "考点2 光学实验", "answer": "", "ansImg": "images/exp10/t42/ans/e4212.png", "w": 1285, "wmm": 178.2, "hmm": 212.4},
+  {"id": "img425", "source": "10年汇编·专题42热学和光学实验", "img": "images/exp10/t42/e4213.png", "type": "exp", "level": 2, "topic": "考点2 光学实验", "answer": "", "ansImg": "images/exp10/t42/ans/e4213.png", "w": 1285, "wmm": 178.2, "hmm": 165.4},
+  {"id": "img426", "source": "10年汇编·专题42热学和光学实验", "img": "images/exp10/t42/e4214.png", "type": "exp", "level": 1, "topic": "考点2 光学实验", "answer": "", "ansImg": "images/exp10/t42/ans/e4214.png", "w": 1285, "wmm": 178.2, "hmm": 123.9},
+  {"id": "img427", "source": "10年汇编·专题42热学和光学实验", "img": "images/exp10/t42/e4215.png", "type": "exp", "level": 2, "topic": "考点2 光学实验", "answer": "", "ansImg": "images/exp10/t42/ans/e4215.png", "w": 1285, "wmm": 178.2, "hmm": 198.3},
+  {"id": "img428", "source": "10年汇编·专题42热学和光学实验", "img": "images/exp10/t42/e4216.png", "type": "exp", "level": 2, "topic": "考点2 光学实验", "answer": "", "ansImg": "images/exp10/t42/ans/e4216.png", "w": 1285, "wmm": 178.2, "hmm": 184.7},
+  {"id": "img429", "source": "10年汇编·专题42热学和光学实验", "img": "images/exp10/t42/e4217.png", "type": "exp", "level": 1, "topic": "考点2 光学实验", "answer": "", "ansImg": "images/exp10/t42/ans/e4217.png", "w": 1285, "wmm": 178.2, "hmm": 68.1},
+  {"id": "img430", "source": "10年汇编·专题42热学和光学实验", "img": "images/exp10/t42/e4218.png", "type": "exp", "level": 1, "topic": "考点2 光学实验", "answer": "", "ansImg": "images/exp10/t42/ans/e4218.png", "w": 1285, "wmm": 178.2, "hmm": 102.4},
+  {"id": "img431", "source": "10年汇编·专题42热学和光学实验", "img": "images/exp10/t42/e4219.png", "type": "exp", "level": 2, "topic": "考点2 光学实验", "answer": "", "ansImg": "images/exp10/t42/ans/e4219.png", "w": 1285, "wmm": 178.2, "hmm": 204.0},
+  {"id": "img432", "source": "10年汇编·专题42热学和光学实验", "img": "images/exp10/t42/e4220.png", "type": "exp", "level": 1, "topic": "考点2 光学实验", "answer": "", "ansImg": "images/exp10/t42/ans/e4220.png", "w": 1285, "wmm": 178.2, "hmm": 134.2},
+  {"id": "img433", "source": "10年汇编·专题42热学和光学实验", "img": "images/exp10/t42/e4221.png", "type": "exp", "level": 2, "topic": "考点2 光学实验", "answer": "", "ansImg": "images/exp10/t42/ans/e4221.png", "w": 1285, "wmm": 178.2, "hmm": 162.7},
+  {"id": "img434", "source": "10年汇编·专题42热学和光学实验", "img": "images/exp10/t42/e4222.png", "type": "exp", "level": 1, "topic": "考点2 光学实验", "answer": "", "ansImg": "images/exp10/t42/ans/e4222.png", "w": 1285, "wmm": 178.2, "hmm": 148.4}
+];
+
+/* ===== 平时自编卷（晚训一 / 训练九 / 高三物理六）：40 题原题截图 ===== */
+var IMG_BANK4 = [
+  {"no": 1, "img": "images/daily/wxy1/w101.png", "wmm": 194.8, "hpx": 194, "wpx": 1405, "type": "single", "source": "27届晚训（一）", "ansImg": "images/daily/wxy1/ans/w101.png", "level": 1, "id": "img435", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 2, "img": "images/daily/wxy1/w102.png", "wmm": 194.8, "hpx": 155, "wpx": 1405, "type": "single", "source": "27届晚训（一）", "ansImg": "images/daily/wxy1/ans/w102.png", "level": 1, "id": "img436", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 3, "img": "images/daily/wxy1/w103.png", "wmm": 194.8, "hpx": 273, "wpx": 1405, "type": "single", "source": "27届晚训（一）", "ansImg": "images/daily/wxy1/ans/w103.png", "level": 1, "id": "img437", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 4, "img": "images/daily/wxy1/w104.png", "wmm": 194.8, "hpx": 313, "wpx": 1405, "type": "single", "source": "27届晚训（一）", "ansImg": "images/daily/wxy1/ans/w104.png", "level": 1, "id": "img438", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 5, "img": "images/daily/wxy1/w105.png", "wmm": 194.8, "hpx": 234, "wpx": 1405, "type": "single", "source": "27届晚训（一）", "ansImg": "images/daily/wxy1/ans/w105.png", "level": 1, "id": "img439", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 6, "img": "images/daily/wxy1/w106.png", "wmm": 194.8, "hpx": 443, "wpx": 1405, "type": "single", "source": "27届晚训（一）", "ansImg": "images/daily/wxy1/ans/w106.png", "level": 2, "id": "img440", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 7, "img": "images/daily/wxy1/w107.png", "wmm": 194.8, "hpx": 450, "wpx": 1405, "type": "single", "source": "27届晚训（一）", "ansImg": "images/daily/wxy1/ans/w107.png", "level": 2, "id": "img441", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 8, "img": "images/daily/wxy1/w108.png", "wmm": 194.8, "hpx": 194, "wpx": 1405, "type": "multi", "source": "27届晚训（一）", "ansImg": "images/daily/wxy1/ans/w108.png", "level": 1, "id": "img442", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 9, "img": "images/daily/wxy1/w109.png", "wmm": 194.8, "hpx": 234, "wpx": 1405, "type": "multi", "source": "27届晚训（一）", "ansImg": "images/daily/wxy1/ans/w109.png", "level": 1, "id": "img443", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 10, "img": "images/daily/wxy1/w110.png", "wmm": 194.8, "hpx": 646, "wpx": 1405, "type": "multi", "source": "27届晚训（一）", "ansImg": "images/daily/wxy1/ans/w110.png", "level": 2, "id": "img444", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 1, "img": "images/daily/xl9/x901.png", "wmm": 188.9, "hpx": 313, "wpx": 1362, "type": "single", "source": "高三训练九", "ansImg": "images/daily/xl9/ans/x901.png", "level": 2, "id": "img445", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 2, "img": "images/daily/xl9/x902.png", "wmm": 188.9, "hpx": 234, "wpx": 1362, "type": "single", "source": "高三训练九", "ansImg": "images/daily/xl9/ans/x902.png", "level": 1, "id": "img446", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 3, "img": "images/daily/xl9/x903.png", "wmm": 188.9, "hpx": 353, "wpx": 1362, "type": "single", "source": "高三训练九", "ansImg": "images/daily/xl9/ans/x903.png", "level": 2, "id": "img447", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 4, "img": "images/daily/xl9/x904.png", "wmm": 188.9, "hpx": 392, "wpx": 1362, "type": "single", "source": "高三训练九", "ansImg": "images/daily/xl9/ans/x904.png", "level": 2, "id": "img448", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 5, "img": "images/daily/xl9/x905.png", "wmm": 188.9, "hpx": 274, "wpx": 1362, "type": "single", "source": "高三训练九", "ansImg": "images/daily/xl9/ans/x905.png", "level": 1, "id": "img449", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 6, "img": "images/daily/xl9/x906.png", "wmm": 188.9, "hpx": 521, "wpx": 1362, "type": "single", "source": "高三训练九", "ansImg": "images/daily/xl9/ans/x906.png", "level": 3, "id": "img450", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 7, "img": "images/daily/xl9/x907.png", "wmm": 188.9, "hpx": 512, "wpx": 1362, "type": "single", "source": "高三训练九", "ansImg": "images/daily/xl9/ans/x907.png", "level": 3, "id": "img451", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 8, "img": "images/daily/xl9/x908.png", "wmm": 188.9, "hpx": 432, "wpx": 1362, "type": "multi", "source": "高三训练九", "ansImg": "images/daily/xl9/ans/x908.png", "level": 2, "id": "img452", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 9, "img": "images/daily/xl9/x909.png", "wmm": 188.9, "hpx": 415, "wpx": 1362, "type": "multi", "source": "高三训练九", "ansImg": "images/daily/xl9/ans/x909.png", "level": 1, "id": "img453", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 10, "img": "images/daily/xl9/x910.png", "wmm": 188.9, "hpx": 635, "wpx": 1362, "type": "multi", "source": "高三训练九", "ansImg": "images/daily/xl9/ans/x910.png", "level": 2, "id": "img454", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 11, "img": "images/daily/xl9/x911.png", "wmm": 188.9, "hpx": 625, "wpx": 1362, "type": "exp", "source": "高三训练九", "ansImg": "images/daily/xl9/ans/x911.png", "level": 1, "id": "img455", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 12, "img": "images/daily/xl9/x912.png", "wmm": 188.9, "hpx": 542, "wpx": 1362, "type": "exp", "source": "高三训练九", "ansImg": "images/daily/xl9/ans/x912.png", "level": 1, "id": "img456", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 13, "img": "images/daily/xl9/x913.png", "wmm": 188.9, "hpx": 471, "wpx": 1362, "type": "calc", "source": "高三训练九", "ansImg": "images/daily/xl9/ans/x913.png", "level": 1, "id": "img457", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 14, "img": "images/daily/xl9/x914.png", "wmm": 188.9, "hpx": 472, "wpx": 1362, "type": "calc", "source": "高三训练九", "ansImg": "images/daily/xl9/ans/x914.png", "level": 1, "id": "img458", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 15, "img": "images/daily/xl9/x915.png", "wmm": 188.9, "hpx": 602, "wpx": 1362, "type": "calc", "source": "高三训练九", "ansImg": "images/daily/xl9/ans/x915.png", "level": 2, "id": "img459", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 1, "img": "images/daily/phy6/l601.png", "wmm": 176.4, "hpx": 395, "wpx": 1272, "type": "single", "source": "高三物理六", "ansImg": "images/daily/phy6/ans/l601.png", "level": 2, "id": "img460", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 2, "img": "images/daily/phy6/l602.png", "wmm": 176.4, "hpx": 372, "wpx": 1272, "type": "single", "source": "高三物理六", "ansImg": "images/daily/phy6/ans/l602.png", "level": 2, "id": "img461", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 3, "img": "images/daily/phy6/l603.png", "wmm": 176.4, "hpx": 653, "wpx": 1272, "type": "single", "source": "高三物理六", "ansImg": "images/daily/phy6/ans/l603.png", "level": 3, "id": "img462", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 4, "img": "images/daily/phy6/l604.png", "wmm": 176.4, "hpx": 811, "wpx": 1272, "type": "single", "source": "高三物理六", "ansImg": "images/daily/phy6/ans/l604.png", "level": 3, "id": "img463", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 5, "img": "images/daily/phy6/l605.png", "wmm": 176.4, "hpx": 528, "wpx": 1272, "type": "single", "source": "高三物理六", "ansImg": "images/daily/phy6/ans/l605.png", "level": 3, "id": "img464", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 6, "img": "images/daily/phy6/l606.png", "wmm": 176.4, "hpx": 979, "wpx": 1272, "type": "single", "source": "高三物理六", "ansImg": "images/daily/phy6/ans/l606.png", "level": 3, "id": "img465", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 7, "img": "images/daily/phy6/l607.png", "wmm": 176.4, "hpx": 664, "wpx": 1272, "type": "single", "source": "高三物理六", "ansImg": "images/daily/phy6/ans/l607.png", "level": 3, "id": "img466", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 8, "img": "images/daily/phy6/l608.png", "wmm": 176.4, "hpx": 964, "wpx": 1272, "type": "multi", "source": "高三物理六", "ansImg": "images/daily/phy6/ans/l608.png", "level": 3, "id": "img467", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 9, "img": "images/daily/phy6/l609.png", "wmm": 176.4, "hpx": 848, "wpx": 1272, "type": "multi", "source": "高三物理六", "ansImg": "images/daily/phy6/ans/l609.png", "level": 3, "id": "img468", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 10, "img": "images/daily/phy6/l610.png", "wmm": 176.4, "hpx": 771, "wpx": 1272, "type": "multi", "source": "高三物理六", "ansImg": "images/daily/phy6/ans/l610.png", "level": 3, "id": "img469", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 11, "img": "images/daily/phy6/l611.png", "wmm": 176.4, "hpx": 871, "wpx": 1272, "type": "exp", "source": "高三物理六", "ansImg": "images/daily/phy6/ans/l611.png", "level": 2, "id": "img470", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 12, "img": "images/daily/phy6/l612.png", "wmm": 176.4, "hpx": 1206, "wpx": 1272, "type": "exp", "source": "高三物理六", "ansImg": "images/daily/phy6/ans/l612.png", "level": 3, "id": "img471", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 13, "img": "images/daily/phy6/l613.png", "wmm": 176.4, "hpx": 757, "wpx": 1272, "type": "calc", "source": "高三物理六", "ansImg": "images/daily/phy6/ans/l613.png", "level": 3, "id": "img472", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 14, "img": "images/daily/phy6/l614.png", "wmm": 176.4, "hpx": 732, "wpx": 1272, "type": "calc", "source": "高三物理六", "ansImg": "images/daily/phy6/ans/l614.png", "level": 2, "id": "img473", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500},
+  {"no": 15, "img": "images/daily/phy6/l615.png", "wmm": 176.4, "hpx": 949, "wpx": 1272, "type": "calc", "source": "高三物理六", "ansImg": "images/daily/phy6/ans/l615.png", "level": 3, "id": "img474", "topic": "", "answer": "", "analysis": "", "stem": "", "options": [], "w": 1500}
+];
+
+/* ================= 状态 ================= */
+var bank = [];
+var paper = null;
+var paperMode = 'student';
+var showAns = false;
+var editingId = null;
+var activeSrc = {};
+function srcOn(s){ s = s || '示例'; return activeSrc[s] !== false; }
+function sourceList(){
+  var out = [];
+  bank.forEach(function(q){ var s = q.source || '示例'; if(out.indexOf(s) < 0) out.push(s); });
+  return out;
+}
+
+var $ = function(id){ return document.getElementById(id); };
+
+/* 试卷结构：固定 15 个题位，题型与难度一一对应 */
+var STRUCT = [
+  {no:1,t:'single',l:1,def:4},{no:2,t:'single',l:1,def:4},{no:3,t:'single',l:1,def:4},{no:4,t:'single',l:1,def:4},
+  {no:5,t:'single',l:2,def:4},{no:6,t:'single',l:2,def:4},{no:7,t:'single',l:3,def:4},
+  {no:8,t:'multi',l:1,def:6},{no:9,t:'multi',l:2,def:6},{no:10,t:'multi',l:3,def:6},
+  {no:11,t:'exp',l:1,def:8},{no:12,t:'exp',l:3,def:10},
+  {no:13,t:'calc',l:1,def:10},{no:14,t:'calc',l:2,def:12},{no:15,t:'calc',l:3,def:14}
+];
+function defaultCfg(){
+  var c = {use:{}, score:{}};
+  STRUCT.forEach(function(sl){ c.use[sl.no] = true; c.score[sl.no] = sl.def; });
+  return c;
+}
+function fixScore(t){ return t === 'single' ? 4 : (t === 'multi' ? 6 : 0); }
+var cfg = defaultCfg();
+
+/* 兼容旧缓存里的中文图片路径（目录已英文化） */
+var PATH_MAP = {'广西卷2026':'gx2026','桂林一模':'guilin1m','高三一调':'survey3','广西2024':'gx2024','广西2025':'gx2025','3年汇编':'asm3','实验10年':'exp10'};
+function fixPath(p){
+  if(!p) return p;
+  p = p.replace('题库图片/', 'images/');
+  for(var k in PATH_MAP) p = p.replace('images/' + k + '/', 'images/' + PATH_MAP[k] + '/');
+  p = p.replace(/images\/(asm3|exp10)\/专题(\d\d)\//, function(_, a, b){ return 'images/' + a + '/t' + b + '/'; });
+  return p;
+}
+function load(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(raw){
+      var d = JSON.parse(raw);
+      if(d && d.bank && d.bank.length){
+        d.bank.forEach(function(q){ q.img = fixPath(q.img); if(q.ansImg) q.ansImg = fixPath(q.ansImg); });
+        bank = d.bank; if(d.cfg) cfg = d.cfg; save(); return;
+      }
+    }
+  }catch(e){}
+  bank = seedBank();
+  save();
+}
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify({bank:bank, cfg:cfg})); }catch(e){}
+}
+
+/* ================= 视图切换 ================= */
+var TABS = document.querySelectorAll('.tab');
+TABS.forEach(function(t){
+  t.addEventListener('click', function(){
+    TABS.forEach(function(x){ x.classList.remove('on'); });
+    t.classList.add('on');
+    document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('on'); });
+    $('view-' + t.dataset.view).classList.add('on');
+  });
+});
+
+/* ================= 配比表 ================= */
+function buildCfgTable(){
+  var tb = $('cfgBody');
+  tb.innerHTML = '';
+  STRUCT.forEach(function(sl){
+    if(sl.no === 11){
+      var g = document.createElement('tr'); g.className = 'grp';
+      g.innerHTML = '<td colspan="5">第二大题　非选择题</td>';
+      tb.appendChild(g);
+    }
+    var tr = document.createElement('tr');
+    var cells = '';
+    cells += '<td class="num"><b>' + sl.no + '</b></td>';
+    cells += '<td><span class="badge b-' + sl.t + '">' + TYPE_SHORT[sl.t] + '</span></td>';
+    cells += '<td><span class="lvl l-' + (sl.l===1?'easy':sl.l===2?'mid':'hard') + '">' + LEVEL_NAME[sl.l] + '</span></td>';
+    if(sl.t === 'single' || sl.t === 'multi'){
+      cells += '<td class="fix">' + fixScore(sl.t) + '</td>';
+    }else{
+      cells += '<td><input type="number" min="0" step="1" data-role="score" data-no="' + sl.no + '" value="' + (cfg.score[sl.no]||0) + '"></td>';
+    }
+    var on = (cfg.use[sl.no] !== false);
+    cells += '<td><input type="checkbox" data-role="use" data-no="' + sl.no + '"' + (on ? ' checked' : '') + '></td>';
+    tr.innerHTML = cells;
+    tb.appendChild(tr);
+  });
+  syncFoot();
+}
+
+function readCfgFromTable(){
+  document.querySelectorAll('#cfgBody input').forEach(function(inp){
+    var no = parseInt(inp.dataset.no, 10);
+    if(inp.dataset.role === 'score') cfg.score[no] = Math.max(0, parseFloat(inp.value) || 0);
+    else if(inp.dataset.role === 'use') cfg.use[no] = inp.checked;
+  });
+}
+
+function syncFoot(){
+  readCfgFromTable();
+  var total = 0, count = 0;
+  STRUCT.forEach(function(sl){
+    if(!cfg.use[sl.no]) return;
+    count++;
+    total += (sl.t === 'single' || sl.t === 'multi') ? fixScore(sl.t) : (cfg.score[sl.no] || 0);
+  });
+  $('f-total').textContent = fmt(total);
+  $('f-count').textContent = count;
+  var warn = $('f-warn');
+
+  // 检查题位是否有可用题目
+  var lack = [];
+  STRUCT.forEach(function(sl){
+    if(!cfg.use[sl.no]) return;
+    var have = poolSize(sl.t, sl.l);
+    if(have <= 0) lack.push(sl.no + ' 题（' + TYPE_SHORT[sl.t] + '·' + LEVEL_NAME[sl.l] + '）');
+  });
+  warn.textContent = lack.length ? '题库无可用题：' + lack.join('、') : '';
+  save();
+}
+
+function fmt(n){ return (Math.round(n*10)/10).toString(); }
+
+function poolSize(type, level){
+  var n = 0;
+  for(var i=0;i<bank.length;i++) if(bank[i].type===type && bank[i].level===level && srcOn(bank[i].source)) n++;
+  return n;
+}
+
+$('cfgBody').addEventListener('input', syncFoot);
+
+/* 预设 */
+var PRESETS = {
+  p100:{on:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]},
+  basic:{on:[1,2,3,4,8,9,11,13]},
+  hard:{on:[5,6,7,10,12,14,15]},
+  clear:{on:[]}
+};
+document.querySelectorAll('[data-preset]').forEach(function(b){
+  b.addEventListener('click', function(){
+    var p = PRESETS[b.dataset.preset];
+    cfg = defaultCfg();
+    STRUCT.forEach(function(sl){ cfg.use[sl.no] = (p.on.indexOf(sl.no) >= 0); });
+    buildCfgTable();
+  });
+});
+
+/* ================= 抽题 ================= */
+function shuffle(arr){
+  var a = arr.slice();
+  for(var i=a.length-1;i>0;i--){
+    var j = Math.floor(Math.random()*(i+1));
+    var t = a[i]; a[i]=a[j]; a[j]=t;
+  }
+  return a;
+}
+
+function generate(){
+  readCfgFromTable();
+  var sections = [], no = 0, shortage = [], totalScore = 0, totalCount = 0, used = [];
+
+  TYPES.forEach(function(t){
+    var items = [];
+    STRUCT.forEach(function(sl){
+      if(sl.t !== t.k || !cfg.use[sl.no]) return;
+      var sc = (sl.t === 'single' || sl.t === 'multi') ? fixScore(sl.t) : (cfg.score[sl.no] || 0);
+      var pool = bank.filter(function(q){ return q.type === sl.t && q.level === sl.l && srcOn(q.source) && used.indexOf(q.id) < 0; });
+      var got = shuffle(pool)[0];
+      if(!got){ shortage.push(sl.no + ' 题（' + TYPE_SHORT[sl.t] + '·' + LEVEL_NAME[sl.l] + '）题库无可用题'); return; }
+      used.push(got.id);
+      no++;
+      items.push({no:no, q:got, score:sc});
+      totalScore += sc;
+      totalCount++;
+    });
+    if(items.length) sections.push({type:t.k, name:t.name, items:items});
+  });
+
+  if(!totalCount){ alert('请至少勾选一个题位。'); return; }
+
+  paper = {sections:sections, totalScore:totalScore, totalCount:totalCount, shortage:shortage};
+  paperMode = 'student';
+  showAns = false;
+  $('chkAns').checked = false;
+  $('btnRegen').disabled = false;
+  renderPaper();
+  document.querySelector('.col-paper').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+/* ================= 渲染试卷 ================= */
+var CN_NUM = ['','一','二','三','四','五','六','七','八'];
+var SEC_RULE = {
+  single:'在每小题给出的四个选项中，只有一项是符合题目要求的。',
+  multi:'在每小题给出的四个选项中，有多项符合题目要求。全部选对的得满分，选对但不全的得部分分，有选错的得 0 分。',
+  exp:'请按要求作答。',
+  calc:'解答应写出必要的文字说明、方程式和重要的演算步骤，只写出最后答案的不能得分。'
+};
+
+function info(){
+  return {
+    title: $('i-title').value.trim() || '物理检测卷',
+    school: $('i-school').value.trim(),
+    subject: $('i-subject').value.trim() || '物理',
+    time: $('i-time').value.trim(),
+    teacher: $('i-teacher').value.trim()
+  };
+}
+
+function renderPaper(){
+  if(!paper){ return; }
+  var be = (paperMode === 'teacher') || showAns;
+  var inf = info();
+  var h = '';
+
+  h += '<div class="p-head">';
+  h += '<div class="p-title">' + esc(inf.school ? inf.school + '　' : '') + esc(inf.title) + '</div>';
+  var tag = (paperMode === 'teacher') ? '（参考答案与解析）' : '';
+  h += '<div class="p-subline">' + esc(inf.subject) + '试题' + tag + '　（满分 ' + fmt(paper.totalScore) + ' 分　考试时间 ' + esc(inf.time) + ' 分钟）</div>';
+  h += '<div class="p-info"><span>班级：____________　　姓名：____________　　学号：____________</span><span>命题：' + esc(inf.teacher) + '</span></div>';
+  h += '</div>';
+
+  // 两大题：选择题（单选+多选）、非选择题（实验+计算）
+  var GROUPS = [
+    {name:'选择题',   types:['single','multi']},
+    {name:'非选择题', types:['exp','calc']}
+  ];
+
+  GROUPS.forEach(function(g){
+    var items = [];
+    g.types.forEach(function(t){
+      paper.sections.forEach(function(sec){
+        if(sec.type === t) items = items.concat(sec.items.map(function(it){ return {it:it, type:t}; }));
+      });
+    });
+    if(!items.length) return;
+
+    var sum = 0;
+    items.forEach(function(o){ sum += o.it.score; });
+
+    h += '<div class="sec"><div class="sec-head"><div class="sec-h">';
+    if(g.name === '选择题'){
+      var nS = items.filter(function(o){ return o.type === 'single'; }).length;
+      var nM = items.length - nS;
+      h += '一、选择题：本大题共 ' + items.length + ' 小题，共 ' + fmt(sum) + ' 分。';
+      if(nS) h += '第 1~' + nS + ' 题，每小题 4 分，只有一项符合题目要求，';
+      if(nM) h += '第 ' + (nS ? (nS + 1) : 1) + '~' + items.length + ' 题，每小题 6 分，有多项符合题目要求，全部选对的得 6 分，选对但不全的得 3 分，有选错的得 0 分。';
+      else h += '。';
+    }else{
+      h += '二、非选择题：本大题共 ' + items.length + ' 小题，共 ' + fmt(sum) + ' 分。';
+    }
+    h += '</div>';
+    if(g.name === '选择题'){
+      h += '<div class="sec-h" style="font-weight:400;font-size:9.5pt;margin-top:-2px">每小题给出的四个选项中，只有一项或多项符合题目要求。</div>';
+    }else{
+      var note = items.map(function(o){ return '第 ' + o.it.no + ' 题 ' + fmt(o.it.score) + ' 分'; }).join('，');
+      h += '<div class="sec-h" style="font-weight:400;font-size:9.5pt;margin-top:-2px">分值：' + note + '。</div>';
+      h += '<div class="sec-h" style="font-weight:400;font-size:9.5pt;margin-top:0">解答应写出必要的文字说明、方程式和重要的演算步骤，只写出最后答案的不能得分。</div>';
+    }
+    h += '</div>';
+
+    var lastNo = items[items.length - 1].it.no;
+    items.forEach(function(o){
+      var it = o.it, q = it.q, type = o.type;
+      h += '<div class="q">';
+      if(q.img){
+        h += '<div class="q imgq"><span class="q-no">' + it.no + '．</span>' + ptsTag(type, it.score, true) + '<img class="q-img" src="' + q.img + '" style="width:' + imgWmm(q) + 'mm" alt="［图片未加载：' + q.img + '］" onerror="this.onerror=null"></div>';
+      }else{
+        h += '<div class="q-stem"><span class="q-no">' + it.no + '．</span>' + ptsTag(type, it.score, false) + q.stem + '</div>';
+      }
+
+      if(q.options && q.options.length){
+        var cls = 'q-opts';
+        if(q.options.length <= 4 && q.options.join('').length < 40) cls += ' four';
+        h += '<div class="' + cls + '">';
+        q.options.forEach(function(oo, oi){
+          h += '<div class="opt"><span>' + String.fromCharCode(65+oi) + '．</span><span>' + oo + '</span></div>';
+        });
+        h += '</div>';
+      }
+
+      if(type === 'calc' && !be && it.no !== lastNo) h += '<div class="calc-space"></div>';
+      if(type === 'exp' && !be && it.no !== lastNo) h += '<div class="exp-space"></div>';
+
+      if(be){
+        h += '<div class="ans-block">';
+        if(q.ansImg){
+          h += '<div class="ans-line">【答案与解析】</div>';
+          h += '<img class="q-img" src="' + q.ansImg + '" style="width:' + imgWmm(q) + 'mm" alt="［答案图未加载：' + q.ansImg + '］" onerror="this.onerror=null">';
+        }else{
+          var ansTxt = q.answer ? q.answer : '原卷未附答案，请教师补注';
+          h += '<div class="ans-line">【答案】<span>' + ansTxt + '</span></div>';
+        }
+        if(q.analysis) h += '<div class="ana"><b>【解析】</b>' + q.analysis + '</div>';
+        h += '</div>';
+      }
+      h += '</div>';
+    });
+    h += '</div>';
+  });
+
+  h += '<div class="p-foot">' + esc(inf.subject) + '试卷　共 ' + paper.totalCount + ' 题　满分 ' + fmt(paper.totalScore) + ' 分</div>';
+  if(paper.shortage.length){
+    h += '<div class="p-note">注：' + paper.shortage.join('；') + '，已按题库现有题目抽取。</div>';
+  }
+  $('paper').innerHTML = h;
+}
+
+function ptsTag(type, score, hasImg){
+  if(hasImg) return '';
+  return (type === 'exp' || type === 'calc') ? '<span class="q-pts">（' + fmt(score) + ' 分）</span>' : '';
+}
+function imgWmm(q){
+  if(q && q.wmm) return Math.min(q.wmm, 175).toFixed(1);
+  var w = q.w || 1500;
+  return (Math.round(w * 0.1125 * 10) / 10).toFixed(1);
+}
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* ================= 事件 ================= */
+$('btnGen').addEventListener('click', generate);
+$('btnRegen').addEventListener('click', generate);
+$('chkAns').addEventListener('change', function(e){ showAns = e.target.checked; renderPaper(); });
+$('btnModeStudent').addEventListener('click', function(){ paperMode='student'; showAns=false; $('chkAns').checked=false; renderPaper(); });
+$('btnModeTeacher').addEventListener('click', function(){ paperMode='teacher'; renderPaper(); });
+['i-title','i-school','i-subject','i-time','i-teacher'].forEach(function(id){
+  $(id).addEventListener('input', function(){ renderPaper(); });
+});
+$('btnPrint').addEventListener('click', function(){
+  if(!paper){ alert('请先生成一份试卷。'); return; }
+  var inf = info();
+  document.title = inf.school + inf.title + (paperMode==='teacher' ? '（答案）' : '（学生卷）');
+  window.print();
+  setTimeout(function(){ document.title = '高中物理题库 · 智能组卷系统'; }, 800);
+});
+
+/* ================= 题库管理 ================= */
+function typeFilterOptions(){
+  var s = $('f-type');
+  TYPES.forEach(function(t){
+    var o = document.createElement('option');
+    o.value = t.k; o.textContent = t.name;
+    s.appendChild(o);
+  });
+}
+typeFilterOptions();
+
+function stats(){
+  var box = $('stats'); box.innerHTML = '';
+  TYPES.forEach(function(t){
+    var total = 0;
+    [1,2,3].forEach(function(l){
+      var n = bank.filter(function(q){ return q.type===t.k && q.level===l; }).length;
+      total += n;
+      if(n>0){
+        box.innerHTML += '<span class="chip"><span class="badge b-' + t.k + '">' + TYPE_SHORT[t.k] + '</span>' + LEVEL_NAME[l] + ' <b>' + n + '</b></span>';
+      }
+    });
+    box.innerHTML += '<span class="chip" style="background:#fff">合计 <b>' + total + '</b></span>';
+  });
+  $('topStat').textContent = '题库 ' + bank.length + ' 题';
+}
+
+function plain(s){ return String(s||'').replace(/<[^>]+>/g,''); }
+
+function renderList(){
+  var ft = $('f-type').value, fl = $('f-level').value, kw = $('f-kw').value.trim();
+  var fs = $('f-src') ? $('f-src').value : '';
+  var list = bank.filter(function(q){
+    if(ft && q.type !== ft) return false;
+    if(fl && String(q.level) !== fl) return false;
+    if(fs && (q.source||'示例') !== fs) return false;
+    if(kw){
+      var s = plain(q.stem) + ' ' + (q.topic||'') + ' ' + plain(q.answer) + ' ' + (q.source||'');
+      if(s.indexOf(kw) < 0) return false;
+    }
+    return true;
+  });
+  var box = $('qList');
+  if(!list.length){ box.innerHTML = '<div style="padding:30px;text-align:center;color:#98a7b6">没有符合条件的题目</div>'; return; }
+  var h = '';
+  list.forEach(function(q, i){
+    h += '<div class="q-row">';
+    h += '<div class="meta"><span class="idx">#' + (i+1) + '</span>';
+    h += '<span class="badge b-' + q.type + '">' + TYPE_NAME[q.type] + '</span>';
+    h += '<span class="badge l-' + (q.level===1?'easy':q.level===2?'mid':'hard') + '">' + LEVEL_NAME[q.level] + '</span>';
+    if(q.topic) h += '<span style="font-size:12px;color:#8b9aab">' + esc(q.topic) + '</span>';
+    if(q.source && q.source !== '示例') h += '<span class="badge" style="background:#f2f6ff;color:#2c5282;border-color:#d7e3f5">' + esc(q.source) + '</span>';
+    h += '</div>';
+    if(q.img){
+      h += '<div class="txt"><img src="' + q.img + '" style="max-width:340px;max-height:150px;border:1px solid #e3e9f0;border-radius:4px">' +
+           '<span style="font-size:12px;color:#8b9aab;margin-left:8px">［原题截图］' + (q.source||'') + '</span></div>';
+    }else{
+      h += '<div class="txt">' + q.stem + '</div>';
+    }
+    if(q.options && q.options.length){
+      h += '<div class="ops">' + q.options.map(function(o,oi){ return String.fromCharCode(65+oi) + '．' + plain(o); }).join('　') + '</div>';
+    }
+    h += '<div class="acts"><button class="btn sm" data-act="edit" data-id="' + q.id + '">编辑</button>';
+    h += '<button class="btn sm danger" data-act="del" data-id="' + q.id + '">删除</button></div>';
+    h += '</div>';
+  });
+  box.innerHTML = h;
+}
+
+$('qList').addEventListener('click', function(e){
+  var b = e.target.closest('button[data-act]');
+  if(!b) return;
+  var id = b.dataset.id;
+  if(b.dataset.act === 'del'){
+    if(!confirm('确定删除这道题吗？')) return;
+    bank = bank.filter(function(q){ return q.id !== id; });
+    save(); stats(); renderList(); syncFoot();
+  }else{
+    openEditor(id);
+  }
+});
+['f-type','f-level'].forEach(function(id){ $(id).addEventListener('change', renderList); });
+$('f-kw').addEventListener('input', renderList);
+
+function openEditor(id){
+  editingId = id;
+  var q = null;
+  if(id) q = bank.filter(function(x){ return x.id === id; })[0];
+  $('editPanel').classList.add('on');
+  $('editTitle').textContent = q ? '编辑题目' : '新增题目';
+  $('e-type').value = q ? q.type : 'single';
+  $('e-level').value = q ? String(q.level) : '2';
+  $('e-topic').value = q ? (q.topic||'') : '';
+  $('e-score').value = q ? q.score : 4;
+  $('e-stem').value = q ? (q.stem||'') : '';
+  $('e-img').value = q ? (q.img||'') : '';
+  $('e-opts').value = (q && q.options) ? q.options.join('\n') : '';
+  $('e-ans').value = q ? q.answer : '';
+  $('e-ana').value = q ? (q.analysis||'') : '';
+  $('editTip').textContent = '';
+  $('editPanel').scrollIntoView({behavior:'smooth', block:'center'});
+  $('e-stem').focus();
+}
+$('btnNew').addEventListener('click', function(){ openEditor(null); });
+$('btnCancel').addEventListener('click', function(){ $('editPanel').classList.remove('on'); editingId = null; });
+$('btnSave').addEventListener('click', function(){
+  var stem = $('e-stem').value.trim();
+  var imgp = $('e-img').value.trim();
+  var ans = $('e-ans').value.trim();
+  if(!stem && !imgp){ alert('题干与原题图片至少要填一项'); return; }
+  if(!ans){ alert('答案不能为空'); return; }
+  var opts = $('e-opts').value.split('\n').map(function(s){ return s.trim(); }).filter(function(s){ return s; });
+  var obj = {
+    id: editingId || ('q' + Date.now().toString(36) + Math.random().toString(36).slice(2,5)),
+    type: $('e-type').value,
+    level: parseInt($('e-level').value, 10),
+    topic: $('e-topic').value.trim(),
+    stem: stem,
+    options: opts,
+    answer: ans,
+    analysis: $('e-ana').value.trim(),
+    score: parseFloat($('e-score').value) || 4,
+    img: imgp,
+    w: imgp ? (bank.filter(function(x){return x.img===imgp;})[0]||{}).w || 1500 : 0,
+    source: editingId ? ((bank.filter(function(x){return x.id===editingId;})[0]||{}).source || '自建') : '自建'
+  };
+  if(editingId){
+    bank = bank.map(function(x){ return x.id === editingId ? obj : x; });
+  }else{
+    bank.push(obj);
+  }
+  save(); stats(); renderList(); syncFoot();
+  $('editPanel').classList.remove('on'); editingId = null;
+});
+
+/* 导入导出 */
+$('btnExport').addEventListener('click', function(){
+  var blob = new Blob([JSON.stringify({bank:bank, exportedAt:new Date().toISOString()}, null, 2)], {type:'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '物理题库_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+});
+$('btnImport').addEventListener('click', function(){ $('fileImport').click(); });
+$('fileImport').addEventListener('change', function(e){
+  var f = e.target.files[0];
+  if(!f) return;
+  var r = new FileReader();
+  r.onload = function(){
+    try{
+      var d = JSON.parse(r.result);
+      var arr = Array.isArray(d) ? d : d.bank;
+      if(!Array.isArray(arr)) throw new Error('格式不正确');
+      var added = 0;
+      arr.forEach(function(q){
+        if(!q.stem && !q.img) return;
+        bank.push({
+          id: 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+          type: ['single','multi','exp','calc'].indexOf(q.type) >= 0 ? q.type : 'single',
+          level: [1,2,3].indexOf(q.level) >= 0 ? q.level : 2,
+          topic: q.topic || '',
+          stem: q.stem,
+          options: q.options || [],
+          answer: q.answer,
+          analysis: q.analysis || '',
+          score: q.score || 4,
+          img: q.img || '',
+          w: q.w || 1500,
+          source: q.source || '导入'
+        });
+        added++;
+      });
+      save(); stats(); renderList(); syncFoot();
+      buildSrcFilter();
+      alert('导入完成，共新增 ' + added + ' 道题。');
+    }catch(err){
+      alert('导入失败：' + err.message);
+    }
+    e.target.value = '';
+  };
+  r.readAsText(f, 'utf-8');
+});
+$('btnReset').addEventListener('click', function(){
+  if(!confirm('将把题库恢复为示例题库，当前题库内容会被覆盖（建议先导出备份）。确定继续吗？')) return;
+  bank = seedBank();
+  save(); stats(); renderList(); syncFoot(); buildSrcFilter();
+});
+
+/* ================= 初始化 ================= */
+load();
+buildCfgTable();
+stats();
+renderList();
+syncFoot();
+
+function buildSrcFilter(){
+  var box = $('srcFilter'); if(!box) return;
+  var list = sourceList();
+  box.innerHTML = '<span class="lbl">题库来源：</span>' + list.map(function(s){
+    return '<label style="display:inline-flex;gap:5px;align-items:center;font-size:12px;color:#33475b;cursor:pointer">' +
+      '<input type="checkbox" data-src="' + s + '"' + (srcOn(s) ? ' checked' : '') + '> ' + s + '</label>';
+  }).join('');
+  Array.prototype.forEach.call(box.querySelectorAll('input[data-src]'), function(cb){
+    cb.addEventListener('change', function(){ activeSrc[cb.dataset.src] = cb.checked; syncFoot(); });
+  });
+  var sel = $('f-src');
+  if(sel){
+    var cur = sel.value;
+    sel.innerHTML = '<option value="">全部来源</option>' + list.map(function(s){ return '<option value="' + s + '">' + s + '</option>'; }).join('');
+    sel.value = cur;
+  }
+}
+buildSrcFilter();
+$('f-src').addEventListener('change', renderList);
+
+/* ================= 投影讲课（16:9 幻灯片） ================= */
+var sDeck = [], sIdx = 0, sAnsOn = false, sZoom = 1;
+
+function deckFromPaper(){
+  sDeck = [];
+  if(!paper || !paper.sections) return false;
+  paper.sections.forEach(function(sec){
+    sec.items.forEach(function(it){
+      sDeck.push({no:it.no, q:it.q, type:sec.type, score:it.score});
+    });
+  });
+  sIdx = 0;
+  return sDeck.length > 0;
+}
+
+function slideBlank(){
+  $('stage').innerHTML =
+    '<div class="s-none"><div>还没有可投影的题目</div>' +
+    '<div style="font-size:1.5cqw;color:#7d90a7">先在「智能组卷」里生成一套试卷，或点下面的按钮直接抽一套</div>' +
+    '<button class="nbtn" id="sMake">随机抽一套试卷来投影</button></div>';
+  $('sMake').addEventListener('click', function(){ generate(); if(deckFromPaper()) renderSlide(); });
+  $('sPos').textContent = '0 / 0';
+  var sel = $('sPick'); if(sel) sel.innerHTML = '<option>（无题目）</option>';
+}
+
+function renderSlide(){
+  if(!sDeck.length){ slideBlank(); return; }
+  if(sIdx < 0) sIdx = 0;
+  if(sIdx > sDeck.length - 1) sIdx = sDeck.length - 1;
+  var s = sDeck[sIdx], q = s.q || {};
+  var h = '<div class="slide">';
+
+  h += '<div class="slide-top">';
+  h += '<span class="s-no">第 ' + s.no + ' 题</span>';
+  h += '<span class="s-meta">' + (TYPE_SHORT[s.type] || '') + ' · ' + (LEVEL_NAME[q.level] || '') +
+       (s.type === 'single' || s.type === 'multi' ? ' · ' + fmt(s.score) + ' 分' : (s.score ? ' · ' + fmt(s.score) + ' 分' : '')) + '</span>';
+  h += '<div class="s-tags">';
+  if(q.topic) h += '<span class="s-tag">' + esc(q.topic) + '</span>';
+  if(q.source) h += '<span class="s-tag">' + esc(q.source) + '</span>';
+  h += '</div></div>';
+
+  if(q.img){
+    h += '<div class="s-body"><img src="' + q.img + '" style="max-height:calc(100% * ' + sZoom + ')" alt="［图片未加载：' + q.img + '］" onerror="this.onerror=null"></div>';
+  }else{
+    h += '<div class="s-body text"><div class="stem">' + (q.stem || '') + '</div>';
+    if(q.options && q.options.length){
+      h += '<div class="opts">' + q.options.map(function(o, i){
+        return '<div class="opt"><b>' + String.fromCharCode(65 + i) + '．</b>' + o + '</div>';
+      }).join('') + '</div>';
+    }
+    h += '</div>';
+  }
+
+  if(sAnsOn){
+    h += '<div class="ansbox"><div class="at">【答案与解析】</div>';
+    if(q.ansImg){
+      h += '<img src="' + q.ansImg + '" alt="［答案图未加载：' + q.ansImg + '］" onerror="this.onerror=null">';
+    }else{
+      var ansTxt = (q.answer ? '答案：' + q.answer : '') + (q.analysis ? '\n解析：' + q.analysis : '');
+      h += '<div class="txt">' + esc(ansTxt || '原卷未附答案，请教师补注') + '</div>';
+    }
+    h += '</div>';
+  }
+
+  h += '<div class="s-foot"><span>← → 切题　A 显示答案　F 全屏　+ / − 缩放</span>';
+  h += '<span>' + (sIdx + 1) + ' / ' + sDeck.length + '</span></div>';
+  h += '</div><div class="prog"><i style="width:' + ((sIdx + 1) / sDeck.length * 100) + '%"></i></div>';
+
+  $('stage').innerHTML = h;
+  $('sPos').textContent = (sIdx + 1) + ' / ' + sDeck.length;
+  $('sAns').classList.toggle('on', sAnsOn);
+  if($('fsPos')) $('fsPos').textContent = (sIdx + 1) + ' / ' + sDeck.length;
+  if($('fsAns')){
+    $('fsAns').classList.toggle('on', sAnsOn);
+    $('fsAns').textContent = sAnsOn ? '隐藏答案' : '显示答案';
+  }
+  var sel = $('sPick');
+  if(sel) sel.value = String(sIdx);
+  $('stage').querySelectorAll('img').forEach(function(im){
+    im.addEventListener('dblclick', function(){ sZoom = sZoom > 1 ? 1 : 1.6; renderSlide(); });
+  });
+}
+
+function slideGo(d){
+  if(!sDeck.length) return;
+  var n = sIdx + d;
+  if(n < 0) n = 0;
+  if(n > sDeck.length - 1) n = sDeck.length - 1;
+  if(n === sIdx) return;
+  sIdx = n; renderSlide();
+}
+
+function slidePickList(){
+  var sel = $('sPick');
+  if(!sel) return;
+  sel.innerHTML = sDeck.map(function(s, i){
+    return '<option value="' + i + '">第 ' + s.no + ' 题　' + (TYPE_SHORT[s.type] || '') + '</option>';
+  }).join('') || '<option>（无题目）</option>';
+  sel.value = String(sIdx);
+}
+
+function slideOpen(){
+  if(!sDeck.length && !deckFromPaper()){ slideBlank(); return; }
+  slidePickList();
+  renderSlide();
+}
+
+$('sPrev').addEventListener('click', function(){ slideGo(-1); });
+$('sNext').addEventListener('click', function(){ slideGo(1); });
+$('sAns').addEventListener('click', function(){ sAnsOn = !sAnsOn; renderSlide(); });
+$('sZoomIn').addEventListener('click', function(){ sZoom = Math.min(sZoom + 0.2, 2.6); renderSlide(); });
+$('sZoomOut').addEventListener('click', function(){ sZoom = Math.max(sZoom - 0.2, 0.6); renderSlide(); });
+
+/* 全屏控制条（全屏时浮在画面底部，可直接点击） */
+$('fsPrev').addEventListener('click', function(){ slideGo(-1); });
+$('fsNext').addEventListener('click', function(){ slideGo(1); });
+$('fsAns').addEventListener('click', function(){ sAnsOn = !sAnsOn; renderSlide(); });
+$('fsZoomIn').addEventListener('click', function(){ sZoom = Math.min(sZoom + 0.2, 2.6); renderSlide(); });
+$('fsZoomOut').addEventListener('click', function(){ sZoom = Math.max(sZoom - 0.2, 0.6); renderSlide(); });
+$('fsExit').addEventListener('click', function(){
+  if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+});
+
+$('sFull').addEventListener('click', function(){
+  var wrap = $('stage').parentElement;
+  if(document.fullscreenElement){ document.exitFullscreen(); }
+  else if(wrap.requestFullscreen){ wrap.requestFullscreen().catch(function(){}); }
+  else if($('stage').requestFullscreen){ $('stage').requestFullscreen().catch(function(){}); }
+});
+$('sRebuild').addEventListener('click', function(){
+  generate();
+  if(deckFromPaper()){ slidePickList(); renderSlide(); }
+});
+$('sPick').addEventListener('change', function(){
+  sIdx = parseInt(this.value, 10) || 0;
+  renderSlide();
+});
+
+TABS.forEach(function(t){
+  t.addEventListener('click', function(){ if(t.dataset.view === 'slide') slideOpen(); });
+});
+
+document.addEventListener('keydown', function(e){
+  if(!$('view-slide').classList.contains('on')) return;
+  var k = e.key;
+  if(k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' '){ e.preventDefault(); slideGo(1); }
+  else if(k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp'){ e.preventDefault(); slideGo(-1); }
+  else if(k === 'a' || k === 'A'){ sAnsOn = !sAnsOn; renderSlide(); }
+  else if(k === 'f' || k === 'F'){ $('sFull').click(); }
+  else if(k === '+' || k === '='){ sZoom = Math.min(sZoom + 0.2, 2.6); renderSlide(); }
+  else if(k === '-' || k === '_'){ sZoom = Math.max(sZoom - 0.2, 0.6); renderSlide(); }
+});
+})();
+</script>
+</body>
+</html>
+
