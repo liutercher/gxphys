@@ -1145,6 +1145,21 @@ function fixPath(p){
   p = p.replace(/images\/(asm3|exp10)\/专题(\d\d)\//, function(_, a, b){ return 'images/' + a + '/t' + b + '/'; });
   return p;
 }
+/* 图片加速：本地打开走相对路径；在线访问改走 jsDelivr CDN（GitHub Pages 国内直连只有 1~2 KB/s） */
+var CDN_BASE = 'https://cdn.jsdelivr.net/gh/liutercher/gxphys@main/';
+var IS_ONLINE = /^https?:/.test(location.protocol) && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1';
+function imgURL(p){
+  if(!p) return p;
+  if(/^(https?:|data:|blob:)/i.test(p)) return p;
+  if(!IS_ONLINE) return p;
+  return CDN_BASE + (p.indexOf('images/') === 0 ? p : 'images/' + p);
+}
+function imgFallback(el){
+  if(el.getAttribute('data-fb')) return;
+  el.setAttribute('data-fb', '1');
+  var rel = el.getAttribute('data-rel');
+  if(rel && el.getAttribute('src') !== rel) el.setAttribute('src', rel);
+}
 function load(){
   try{
     var raw = localStorage.getItem(LS_KEY);
@@ -1377,7 +1392,7 @@ function renderPaper(){
       var it = o.it, q = it.q, type = o.type;
       h += '<div class="q">';
       if(q.img){
-        h += '<div class="q imgq"><span class="q-no">' + it.no + '．</span>' + ptsTag(type, it.score, true) + '<img class="q-img" src="' + q.img + '" style="width:' + imgWmm(q) + 'mm" alt="［图片未加载：' + q.img + '］" onerror="this.onerror=null"></div>';
+        h += '<div class="q imgq"><span class="q-no">' + it.no + '．</span>' + ptsTag(type, it.score, true) + '<img class="q-img" src="' + imgURL(q.img) + '" data-rel="' + q.img + '" loading="eager" style="width:' + imgWmm(q) + 'mm" alt="［图片未加载：' + q.img + '］" onerror="imgFallback(this)"></div>';
       }else{
         h += '<div class="q-stem"><span class="q-no">' + it.no + '．</span>' + ptsTag(type, it.score, false) + q.stem + '</div>';
       }
@@ -1399,7 +1414,7 @@ function renderPaper(){
         h += '<div class="ans-block">';
         if(q.ansImg){
           h += '<div class="ans-line">【答案与解析】</div>';
-          h += '<img class="q-img" src="' + q.ansImg + '" style="width:' + imgWmm(q) + 'mm" alt="［答案图未加载：' + q.ansImg + '］" onerror="this.onerror=null">';
+          h += '<img class="q-img" src="' + imgURL(q.ansImg) + '" data-rel="' + q.ansImg + '" loading="eager" style="width:' + imgWmm(q) + 'mm" alt="［答案图未加载：' + q.ansImg + '］" onerror="imgFallback(this)">';
         }else{
           var ansTxt = q.answer ? q.answer : '原卷未附答案，请教师补注';
           h += '<div class="ans-line">【答案】<span>' + ansTxt + '</span></div>';
@@ -1501,7 +1516,7 @@ function renderList(){
     if(q.source && q.source !== '示例') h += '<span class="badge" style="background:#f2f6ff;color:#2c5282;border-color:#d7e3f5">' + esc(q.source) + '</span>';
     h += '</div>';
     if(q.img){
-      h += '<div class="txt"><img src="' + q.img + '" style="max-width:340px;max-height:150px;border:1px solid #e3e9f0;border-radius:4px">' +
+      h += '<div class="txt"><img loading="lazy" src="' + imgURL(q.img) + '" data-rel="' + q.img + '" onerror="imgFallback(this)" style="max-width:340px;max-height:150px;border:1px solid #e3e9f0;border-radius:4px">' +
            '<span style="font-size:12px;color:#8b9aab;margin-left:8px">［原题截图］' + (q.source||'') + '</span></div>';
     }else{
       h += '<div class="txt">' + q.stem + '</div>';
@@ -1705,7 +1720,7 @@ function renderSlide(){
   h += '</div></div>';
 
   if(q.img){
-    h += '<div class="s-body"><img src="' + q.img + '" style="max-height:calc(100% * ' + sZoom + ')" alt="［图片未加载：' + q.img + '］" onerror="this.onerror=null"></div>';
+    h += '<div class="s-body"><img src="' + imgURL(q.img) + '" data-rel="' + q.img + '" alt="［图片未加载：' + q.img + '］" onerror="imgFallback(this)" style="max-height:calc(100% * ' + sZoom + ')"></div>';
   }else{
     h += '<div class="s-body text"><div class="stem">' + (q.stem || '') + '</div>';
     if(q.options && q.options.length){
@@ -1719,7 +1734,7 @@ function renderSlide(){
   if(sAnsOn){
     h += '<div class="ansbox"><div class="at">【答案与解析】</div>';
     if(q.ansImg){
-      h += '<img src="' + q.ansImg + '" alt="［答案图未加载：' + q.ansImg + '］" onerror="this.onerror=null">';
+      h += '<img src="' + imgURL(q.ansImg) + '" data-rel="' + q.ansImg + '" alt="［答案图未加载：' + q.ansImg + '］" onerror="imgFallback(this)">';
     }else{
       var ansTxt = (q.answer ? '答案：' + q.answer : '') + (q.analysis ? '\n解析：' + q.analysis : '');
       h += '<div class="txt">' + esc(ansTxt || '原卷未附答案，请教师补注') + '</div>';
