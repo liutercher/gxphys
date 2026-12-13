@@ -1304,14 +1304,12 @@ function fixPath(p){
   p = p.replace(/images\/(asm3|exp10)\/专题(\d\d)\//, function(_, a, b){ return 'images/' + a + '/t' + b + '/'; });
   return p;
 }
-/* 图片加速：本地打开走相对路径；在线访问改走 jsDelivr CDN（GitHub Pages 国内直连只有 1~2 KB/s） */
-var CDN_BASE = 'https://cdn.jsdelivr.net/gh/liutercher/gxphys@main/';
-var IS_ONLINE = /^https?:/.test(location.protocol) && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1';
+/* 图片统一走本站同源相对路径，由 GitHub Pages 直接提供。
+   （原 jsDelivr CDN 因仓库文件数/体积超限，对部分图片返回 403，已弃用。） */
 function imgURL(p){
   if(!p) return p;
   if(/^(https?:|data:|blob:)/i.test(p)) return p;
-  if(!IS_ONLINE) return p;
-  return CDN_BASE + (p.indexOf('images/') === 0 ? p : 'images/' + p);
+  return p.indexOf('images/') === 0 ? p : 'images/' + p;
 }
 function imgFallback(el){
   if(el.getAttribute('data-fb')) return;
