@@ -116,7 +116,7 @@ img.q-img{display:block;height:auto;max-width:100%}
   @page{size:A4;margin:16mm 14mm}
   body{background:#fff}
   .topbar,.col-config{display:none!important}
-  #view-bank,#view-help{display:none!important}
+  #view-bank,#view-help,#view-practice{display:none!important}
   #view-make{display:block!important}
   .wrap{padding:0;max-width:none}
   .make-grid{display:block}
@@ -225,6 +225,45 @@ img.q-img{display:block;height:auto;max-width:100%}
 .prog i{display:block;height:100%;background:#2b6cb0;transition:width .22s ease}
 .s-none{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2cqw;color:#4a5f77;font-size:2cqw;text-align:center}
 .s-none .nbtn{font-size:1.7cqw;padding:1cqw 2.4cqw;border-radius:.8cqw;border:.15cqw solid #93b8e0;background:#f3f8ff;color:#12406b;cursor:pointer}
+
+/* ---------- 在线刷题 ---------- */
+.pt-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pt-row select{width:auto;min-width:112px}
+.pt-row label.chk{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:#33475b;cursor:pointer}
+.pt-stats{margin-top:12px;display:flex;flex-wrap:wrap;gap:18px;font-size:13px;color:var(--ink2)}
+.pt-stats b{color:var(--brand);font-variant-numeric:tabular-nums}
+.p-empty{padding:64px 20px;text-align:center;color:#98a7b6;line-height:2.1}
+.p-empty .big{font-size:30px;color:#c8d5e0;margin-bottom:10px}
+.p-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.p-no{font-weight:700;font-size:16px;color:#12406b}
+.p-tag{font-size:12px;color:var(--ink2)}
+.p-src{font-size:12px;color:var(--ink2)}
+.p-verdict{font-weight:600;font-size:13px;margin-left:auto}
+.v-ok{color:var(--easy)} .v-no{color:var(--hard)} .v-self{color:var(--mid)}
+.p-body{line-height:1.85}
+.p-body img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;margin:6px 0}
+.p-opts{margin:16px 0;display:grid;gap:10px}
+.p-opt{display:flex;gap:10px;border:1px solid var(--line);border-radius:10px;padding:11px 14px;cursor:pointer;transition:.12s;background:#fff;align-items:flex-start}
+.p-opt:hover{border-color:var(--brand2)}
+.p-opt.sel{border-color:var(--brand);background:#eef4fa}
+.p-opt.right{border-color:var(--easy);background:#e9f4ee}
+.p-opt.wrong{border-color:var(--hard);background:#fbecec}
+.p-opt .k{font-weight:700;width:20px;color:var(--brand2);flex:0 0 20px}
+.p-opt .t{flex:1}
+.p-act{display:flex;gap:10px;margin:12px 0;flex-wrap:wrap;align-items:center}
+.p-ans{border:1px solid #d7c9c9;background:#fdf8f6;border-radius:10px;padding:12px 14px;margin:12px 0;line-height:1.75}
+.p-ans .at{font-weight:700;color:#8d2f2f;margin-bottom:6px}
+.p-ans img{display:block;max-width:100%;height:auto;margin:6px 0}
+.p-ans .txt{white-space:pre-wrap;color:#22344a}
+.p-nav{display:flex;gap:10px;align-items:center;margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+.p-nav select{width:auto;min-width:160px}
+.p-nav .sp{flex:1}
+.p-result{margin-top:6px}
+.p-result h3{margin:0 0 10px}
+.p-result .row{display:flex;gap:20px;flex-wrap:wrap;margin:10px 0;font-size:14px}
+.p-result .row b{font-size:18px;color:var(--brand)}
+.p-wrong-list{margin-top:12px;display:grid;gap:8px}
+.p-wrong-list .w-row{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:13px}
 </style>
 </head>
 <body>
@@ -237,6 +276,7 @@ img.q-img{display:block;height:auto;max-width:100%}
   <nav class="tabs">
     <button class="tab on" data-view="make">智能组卷</button>
     <button class="tab" data-view="slide">投影讲课</button>
+    <button class="tab" data-view="practice">在线刷题</button>
     <button class="tab" data-view="bank">题库管理</button>
     <button class="tab" data-view="help">使用说明</button>
   </nav>
@@ -390,6 +430,54 @@ img.q-img{display:block;height:auto;max-width:100%}
     </div>
   </div>
 
+  <!-- ===================== 在线刷题 ===================== -->
+  <div class="view" id="view-practice">
+    <div class="card">
+      <div class="pt-row">
+        <select id="pType"><option value="">全部题型</option></select>
+        <select id="pLevel"><option value="">全部难度</option><option value="1">基础</option><option value="2">中档</option><option value="3">拔高</option></select>
+        <select id="pSrc"><option value="">全部来源</option></select>
+        <select id="pCount"><option value="10">10 题一套</option><option value="5">5 题一套</option><option value="15">15 题一套</option><option value="20">20 题一套</option><option value="99">全部题目</option></select>
+        <button class="btn primary" id="pStart">开始练习</button>
+        <label class="chk"><input type="checkbox" id="pWrongOnly"> 只刷错题本</label>
+        <button class="btn ghost sm" id="pClearWrong">清空错题本</button>
+      </div>
+      <div class="pt-stats" id="pStats"></div>
+    </div>
+
+    <div class="card">
+      <div class="p-empty" id="pEmpty">
+        <div class="big">✎</div>
+        <div>按上面的题型、难度、来源筛选题库，点「开始练习」即可逐题作答</div>
+        <div style="font-size:12.5px;color:#b3c0cd">选择题点选后自动判分；实验/计算题请先自己做，再对照答案自评，答错或没把握的题会收进错题本</div>
+      </div>
+
+      <div id="pCard" style="display:none">
+        <div class="p-meta">
+          <span class="p-no" id="pNo"></span>
+          <span class="badge" id="pTypeBadge"></span>
+          <span class="lvl" id="pLevelBadge"></span>
+          <span class="p-tag" id="pTopic"></span>
+          <span class="p-src" id="pSrcTag"></span>
+          <span class="p-verdict" id="pVerdict"></span>
+        </div>
+        <div class="p-body" id="pBody"></div>
+        <div class="p-opts" id="pOpts"></div>
+        <div class="p-act" id="pAct"></div>
+        <div class="p-ans" id="pAns" style="display:none"></div>
+        <div class="p-nav">
+          <button class="btn sm" id="pPrev">◀ 上一题</button>
+          <select id="pPick"></select>
+          <button class="btn sm" id="pNext">下一题 ▶</button>
+          <span class="sp"></span>
+          <button class="btn sm" id="pResult">查看本次成绩</button>
+        </div>
+      </div>
+
+      <div class="p-result" id="pResultBox" style="display:none"></div>
+    </div>
+  </div>
+
   <!-- ===================== 说明 ===================== -->
   <div class="view" id="view-help">
     <div class="doc">
@@ -412,7 +500,11 @@ img.q-img{display:block;height:auto;max-width:100%}
       <p>操作：<b>◀ 上一题 / 下一题 ▶</b> 切题，也可以用键盘 <code>←</code> <code>→</code> 或空格、<code>PageUp</code>/<code>PageDown</code>；<code>A</code> 或「答案」按钮在原题下方展开答案与解析（再按一次收起）；<code>F</code> 或「全屏」进入全屏投屏（<code>Esc</code> 退出）；<code>+</code> / <code>-</code> 缩放题目图片，图片也可双击在原始大小与 1.6 倍之间切换。两个题位之间切换时缩放倍数保持不变。</p>
       <p>进入全屏后，画面底部会浮出一条控制条：<b>上一题 / 下一题 / 显示答案 / 放大 / 缩小 / 退出全屏</b>，都能直接用鼠标或翻页笔点击，不必记快捷键；题号显示在控制条中间，随时知道讲到第几题。</p>
       <p>左上角的下拉框可以直接跳转到任意一题；右下角显示「当前题 / 总题数」，底部细蓝条是进度。字号随投影窗口自动缩放，题目截图按高度自适应，不需要手动排版。</p>
-      <h3>六、提示</h3>
+      <h3>六、在线刷题（学生在家练习）</h3>
+      <p>「在线刷题」页签把题库变成逐题作答的练习模式：先按题型（单选 / 多选 / 实验 / 计算）、难度（基础 / 中档 / 拔高）、来源筛选，再选题量（5 / 10 / 15 / 20 题或全部），点「开始练习」即随机抽一套。带选项的文字题点选后点「提交答案」，系统自动判对错并标出正确选项；实验题、计算题和看图题没有可点选项，先自己做，再点「我做完了，对答案」对照解析，然后自评「已掌握 / 还要复习」。</p>
+      <p>答错或自评“还要复习”的题会自动收进<b>错题本</b>，存在浏览器本地（localStorage），下次勾选「只刷错题本」即可只重做这些题；「查看本次成绩」可看到本次进度、选择题正确率、自评掌握与待巩固数量，并列出本次错题可逐题回看。换浏览器或清理缓存前，请在「题库管理」里导出 JSON 备份；错题本与题库互不影响。</p>
+      <p>说明：题库里多数真题是原卷截图，选项印在图上、答案在解析图里，因此这类题按“看题—对答案—自评”的方式练习；只有录入了文字选项的题目支持点选自动判分。</p>
+      <h3>七、提示</h3>
       <p>如果某一档题目数量不够，系统会自动抽取该档全部题目并在页面提示，不会重复出同一道题。示例题库覆盖力学、电磁学、热学、光学与近代物理的基础题型，可以直接用于试跑流程。</p>
     </div>
   </div>
@@ -1884,7 +1976,10 @@ $('sPick').addEventListener('change', function(){
 });
 
 TABS.forEach(function(t){
-  t.addEventListener('click', function(){ if(t.dataset.view === 'slide') slideOpen(); });
+  t.addEventListener('click', function(){
+    if(t.dataset.view === 'slide') slideOpen();
+    if(t.dataset.view === 'practice'){ pFillFilters(); pStats(); }
+  });
 });
 
 document.addEventListener('keydown', function(e){
@@ -1897,6 +1992,205 @@ document.addEventListener('keydown', function(e){
   else if(k === '+' || k === '='){ sZoom = Math.min(sZoom + 0.2, 2.6); renderSlide(); }
   else if(k === '-' || k === '_'){ sZoom = Math.max(sZoom - 0.2, 0.6); renderSlide(); }
 });
+
+/* ================= 在线刷题 ================= */
+var WRONG_KEY = 'lps_phys_wrong_v1';
+var pDeck = [], pIdx = 0, pDone = {}, pSel = [];
+var pWrongIds = loadWrong();
+
+function loadWrong(){
+  try{ var v = JSON.parse(localStorage.getItem(WRONG_KEY) || '[]'); return Array.isArray(v) ? v : []; }
+  catch(e){ return []; }
+}
+function saveWrong(){ try{ localStorage.setItem(WRONG_KEY, JSON.stringify(pWrongIds)); }catch(e){} }
+function addWrong(id){ if(pWrongIds.indexOf(id) < 0){ pWrongIds.push(id); saveWrong(); } }
+function removeWrong(id){ var i = pWrongIds.indexOf(id); if(i >= 0){ pWrongIds.splice(i, 1); saveWrong(); } }
+
+function pFillFilters(){
+  var t = $('pType');
+  if(t && t.options.length <= 1){
+    TYPES.forEach(function(x){ t.add(new Option(x.name, x.k)); });
+  }
+  var s = $('pSrc'), cur = s.value;
+  s.innerHTML = '<option value="">全部来源</option>' + sourceList().map(function(x){ return '<option value="' + esc(x) + '">' + esc(x) + '</option>'; }).join('');
+  s.value = cur;
+}
+
+function pPool(){
+  var t = $('pType').value, l = $('pLevel').value, s = $('pSrc').value, wo = $('pWrongOnly').checked;
+  return shuffle(bank.filter(function(q){
+    if(t && q.type !== t) return false;
+    if(l && String(q.level) !== l) return false;
+    if(s && q.source !== s) return false;
+    if(wo && pWrongIds.indexOf(q.id) < 0) return false;
+    return true;
+  }).slice());
+}
+
+function pNormLetters(a){ return String(a || '').replace(/[^A-D]/gi, '').toUpperCase().split('').sort().join(''); }
+
+function pStart(){
+  var pool = pPool();
+  var n = Math.min(parseInt($('pCount').value, 10) || 10, pool.length);
+  pDeck = pool.slice(0, n); pIdx = 0; pDone = {};
+  if(!pDeck.length){ alert('当前条件下没有可用题目，请调整筛选；若勾选了“只刷错题本”，可先把没把握的题收进错题本。'); return; }
+  $('pEmpty').style.display = 'none';
+  $('pCard').style.display = 'block';
+  $('pResultBox').style.display = 'none';
+  renderP();
+}
+
+function renderP(){
+  if(!pDeck.length) return;
+  if(pIdx < 0) pIdx = 0;
+  if(pIdx > pDeck.length - 1) pIdx = pDeck.length - 1;
+  var q = pDeck[pIdx], d = pDone[q.id];
+  pSel = d && d.picked ? d.picked.slice() : [];
+
+  $('pNo').textContent = '第 ' + (pIdx + 1) + ' 题 / 共 ' + pDeck.length + ' 题';
+  var tb = $('pTypeBadge'); tb.className = 'badge b-' + q.type; tb.textContent = TYPE_SHORT[q.type] || '';
+  var lb = $('pLevelBadge'); lb.className = 'lvl l-' + (q.level === 1 ? 'easy' : q.level === 2 ? 'mid' : 'hard'); lb.textContent = LEVEL_NAME[q.level] || '';
+  $('pTopic').textContent = q.topic ? ('· ' + esc(q.topic)) : '';
+  $('pSrcTag').textContent = q.source ? ('· ' + esc(q.source)) : '';
+
+  var body = '';
+  if(q.img) body += '<img src="' + imgURL(q.img) + '" data-rel="' + q.img + '" alt="［图片未加载：' + q.img + '］" onerror="imgFallback(this)">';
+  if(q.stem) body += '<div class="stem">' + q.stem + '</div>';
+  $('pBody').innerHTML = body;
+
+  var v = $('pVerdict'); v.className = 'p-verdict';
+  if(d){
+    if(d.mode === 'choice'){ v.textContent = d.correct ? '✓ 答对' : '✗ 答错'; v.classList.add(d.correct ? 'v-ok' : 'v-no'); }
+    else if(d.rated === 'ok'){ v.textContent = '✓ 已掌握'; v.classList.add('v-ok'); }
+    else if(d.rated === 'no'){ v.textContent = '! 还要复习'; v.classList.add('v-self'); }
+    else v.textContent = '';
+  } else v.textContent = '';
+
+  var hasOpts = q.options && q.options.length;
+  var ans = pNormLetters(q.answer);
+
+  if(hasOpts){
+    var opts = q.options.map(function(o, i){
+      var k = String.fromCharCode(65 + i), cls = 'p-opt';
+      if(d){
+        if(ans.indexOf(k) >= 0) cls += ' right';
+        else if(pSel.indexOf(k) >= 0) cls += ' wrong';
+      } else if(pSel.indexOf(k) >= 0) cls += ' sel';
+      return '<div class="' + cls + '" data-k="' + k + '"><span class="k">' + k + '．</span><span class="t">' + esc(o) + '</span></div>';
+    }).join('');
+    $('pOpts').innerHTML = opts;
+    Array.prototype.forEach.call($('pOpts').querySelectorAll('.p-opt'), function(el){
+      el.addEventListener('click', function(){
+        if(d) return;
+        var k = el.dataset.k;
+        if(q.type === 'multi'){ var i = pSel.indexOf(k); if(i >= 0) pSel.splice(i, 1); else pSel.push(k); pSel.sort(); }
+        else pSel = [k];
+        renderP();
+      });
+    });
+    if(!d) $('pAct').innerHTML = '<button class="btn primary" id="pSubmit">' + (q.type === 'multi' ? '提交答案（多选）' : '提交答案') + '</button>';
+    else $('pAct').innerHTML = '<span style="font-size:12.5px;color:var(--ink2)">正确答案：<b>' + (ans || '—') + '</b></span>';
+  } else {
+    $('pOpts').innerHTML = '';
+    if(!d) $('pAct').innerHTML = '<button class="btn primary" id="pReveal">我做完了，对答案</button>';
+    else $('pAct').innerHTML = '';
+  }
+
+  var sub = $('pSubmit'); if(sub) sub.addEventListener('click', function(){ pGradeChoice(q); });
+  var rev = $('pReveal'); if(rev) rev.addEventListener('click', function(){ pSelfReview(q, null); });
+
+  var ansBox = $('pAns');
+  if(d){
+    ansBox.style.display = 'block';
+    var ah = '<div class="at">【答案与解析】</div>';
+    if(q.ansImg){
+      ah += '<img src="' + imgURL(q.ansImg) + '" data-rel="' + q.ansImg + '" alt="［答案图未加载：' + q.ansImg + '］" onerror="imgFallback(this)">';
+    } else {
+      var txt = (q.answer ? '答案：' + esc(q.answer) : '') + (q.analysis ? '\n解析：' + esc(q.analysis) : '');
+      ah += '<div class="txt">' + (txt || '原卷未附答案，请教师补注') + '</div>';
+    }
+    if(!hasOpts) ah += '<div class="p-act" style="margin:10px 0 0"><button class="btn sm" id="pRateOk">✓ 已掌握</button><button class="btn sm danger" id="pRateNo">! 还要复习</button></div>';
+    ansBox.innerHTML = ah;
+    var ro = $('pRateOk'), rn = $('pRateNo');
+    if(ro) ro.addEventListener('click', function(){ pSelfReview(q, true); });
+    if(rn) rn.addEventListener('click', function(){ pSelfReview(q, false); });
+  } else ansBox.style.display = 'none';
+
+  var sel = $('pPick');
+  sel.innerHTML = pDeck.map(function(x, i){ return '<option value="' + i + '">第 ' + (i + 1) + ' 题</option>'; }).join('');
+  sel.value = String(pIdx);
+  pStats();
+}
+
+function pGradeChoice(q){
+  var ans = pNormLetters(q.answer), picked = pSel.slice().sort().join('');
+  if(!picked.length){ alert('请先点选你的答案。'); return; }
+  var ok = picked === ans;
+  pDone[q.id] = { mode: 'choice', correct: ok, picked: pSel.slice() };
+  if(ok) removeWrong(q.id); else addWrong(q.id);
+  renderP();
+}
+
+function pSelfReview(q, ok){
+  var old = pDone[q.id] || {};
+  pDone[q.id] = { mode: 'self', rated: ok === true ? 'ok' : (ok === false ? 'no' : 'pending'), picked: old.picked || [] };
+  if(ok === true) removeWrong(q.id); else if(ok === false) addWrong(q.id);
+  renderP();
+}
+
+function pStats(){
+  var total = pDeck.length, done = 0, choice = 0, correct = 0;
+  pDeck.forEach(function(q){ var d = pDone[q.id]; if(!d) return; done++; if(d.mode === 'choice'){ choice++; if(d.correct) correct++; } });
+  var acc = choice ? Math.round(correct / choice * 100) : null;
+  $('pStats').innerHTML = '<span>进度：<b>' + done + ' / ' + total + '</b> 题</span>' +
+    (choice ? '<span>选择题答对：<b>' + correct + ' / ' + choice + '</b>（' + (acc === null ? '—' : acc + '%') + '）</span>' : '') +
+    '<span>错题本：<b>' + pWrongIds.length + '</b> 题</span>';
+}
+
+function pGo(n){ pIdx = n; renderP(); }
+
+$('pStart').addEventListener('click', pStart);
+$('pPrev').addEventListener('click', function(){ pGo(pIdx - 1); });
+$('pNext').addEventListener('click', function(){ pGo(pIdx + 1); });
+$('pPick').addEventListener('change', function(){ pGo(parseInt(this.value, 10) || 0); });
+$('pClearWrong').addEventListener('click', function(){
+  if(!pWrongIds.length){ alert('错题本已是空的。'); return; }
+  if(confirm('确定清空错题本吗？')){ pWrongIds = []; saveWrong(); pStats(); if($('pWrongOnly').checked) pStart(); }
+});
+$('pResult').addEventListener('click', pShowResult);
+
+function pShowResult(){
+  if(!pDeck.length) return;
+  var done = [], ch = [], ok = 0, selfOk = 0, selfNo = 0;
+  pDeck.forEach(function(q){
+    var d = pDone[q.id]; if(!d) return;
+    done.push(q);
+    if(d.mode === 'choice'){ ch.push(q); if(d.correct) ok++; }
+    else { if(d.rated === 'ok') selfOk++; else if(d.rated === 'no') selfNo++; }
+  });
+  var box = $('pResultBox');
+  var acc = ch.length ? Math.round(ok / ch.length * 100) : null;
+  var h = '<h3>本次练习成绩</h3><div class="row">' +
+    '<span>共 <b>' + pDeck.length + '</b> 题</span><span>已完成 <b>' + done.length + '</b> 题</span>' +
+    (ch.length ? '<span>选择题答对 <b>' + ok + ' / ' + ch.length + '</b></span><span>正确率 <b>' + (acc === null ? '—' : acc + '%') + '</b></span>' : '') +
+    '<span>自评掌握 <b>' + selfOk + '</b> 题</span><span>待巩固 <b>' + selfNo + '</b> 题</span></div>';
+  var wrong = pDeck.filter(function(q){ var d = pDone[q.id]; return d && ((d.mode === 'choice' && !d.correct) || (d.mode === 'self' && d.rated === 'no')); });
+  if(wrong.length){
+    h += '<div class="p-wrong-list">';
+    wrong.forEach(function(q){
+      h += '<div class="w-row"><span class="badge b-' + q.type + '">' + TYPE_SHORT[q.type] + '</span>' +
+        '<span>第 ' + (pDeck.indexOf(q) + 1) + ' 题</span><span style="color:var(--ink2)">' + esc(q.source || '') + '</span>' +
+        '<button class="btn sm" data-jump="' + pDeck.indexOf(q) + '" style="margin-left:auto">回看</button></div>';
+    });
+    h += '</div>';
+  } else if(done.length === pDeck.length){
+    h += '<p style="color:var(--easy);font-weight:600">全部完成，表现很好！</p>';
+  }
+  box.innerHTML = h; box.style.display = 'block';
+  Array.prototype.forEach.call(box.querySelectorAll('[data-jump]'), function(b){
+    b.addEventListener('click', function(){ box.style.display = 'none'; $('pCard').style.display = 'block'; pGo(parseInt(b.dataset.jump, 10)); });
+  });
+}
 })();
 </script>
 </body>
