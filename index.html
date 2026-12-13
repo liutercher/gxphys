@@ -515,7 +515,7 @@ img.q-img{display:block;height:auto;max-width:100%}
 (function(){
 'use strict';
 
-var LS_KEY = 'lps_phys_bank_v9';
+var LS_KEY = 'lps_phys_bank_v10';
 var TYPES = [
   {k:'single', name:'单项选择题', cn:'一'},
   {k:'multi',  name:'多项选择题', cn:'二'},
@@ -1304,18 +1304,32 @@ function fixPath(p){
   p = p.replace(/images\/(asm3|exp10)\/专题(\d\d)\//, function(_, a, b){ return 'images/' + a + '/t' + b + '/'; });
   return p;
 }
-/* 图片统一走本站同源相对路径，由 GitHub Pages 直接提供。
-   （原 jsDelivr CDN 因仓库文件数/体积超限，对部分图片返回 403，已弃用。） */
+/* 图片多通道分发：线上优先 jsDelivr（较快），加载失败依次回退 Pages 同源、GitHub raw；本地打开用相对路径。 */
+var IS_ONLINE = /^https?:/.test(location.protocol) && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+var CDN_JS = 'https://cdn.jsdelivr.net/gh/liutercher/gxphys@main/';
+var RAW_GH = 'https://raw.githubusercontent.com/liutercher/gxphys/main/';
+function relPath(p){ return p.indexOf('images/') === 0 ? p : 'images/' + p; }
 function imgURL(p){
   if(!p) return p;
   if(/^(https?:|data:|blob:)/i.test(p)) return p;
-  return p.indexOf('images/') === 0 ? p : 'images/' + p;
+  var rel = relPath(p);
+  if(!IS_ONLINE) return rel;
+  return CDN_JS + rel;
 }
 function imgFallback(el){
-  if(el.getAttribute('data-fb')) return;
-  el.setAttribute('data-fb', '1');
   var rel = el.getAttribute('data-rel');
-  if(rel && el.getAttribute('src') !== rel) el.setAttribute('src', rel);
+  if(!rel) return;
+  rel = relPath(rel);
+  var step = parseInt(el.getAttribute('data-step') || '0', 10);
+  el.setAttribute('data-step', String(step + 1));
+  if(step === 0){
+    el.setAttribute('src', rel);             // 回退 Pages 同源
+  } else if(step === 1){
+    el.setAttribute('src', RAW_GH + rel);     // 回退 GitHub raw
+  } else {
+    el.setAttribute('src', rel);
+    el.alt = '［图片加载失败：' + rel + '］';
+  }
 }
 function load(){
   try{
