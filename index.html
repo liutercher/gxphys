@@ -124,6 +124,7 @@ img.q-img{display:block;height:auto;max-width:100%}
   .q,.ans-block,.sec-h{break-inside:avoid}
   .q.imgq{break-inside:avoid}
   img.q-img{break-inside:avoid}
+  .discard-bar{display:none!important}
 }
 
 /* ---------- 题库 ---------- */
@@ -149,6 +150,17 @@ img.q-img{display:block;height:auto;max-width:100%}
 .q-row .txt{font-size:13px;line-height:1.7;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .q-row .ops{margin-top:5px;font-size:12px;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .q-row .acts{display:flex;gap:8px;margin-top:7px}
+.q-row.picked{border-color:var(--brand2);background:#f3f8ff}
+.pick-acts{display:flex;gap:8px;margin-top:7px;align-items:center}
+.pick-acts label{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--brand);cursor:pointer}
+.pick-chip{display:inline-flex;gap:6px;align-items:center;background:#eef4fb;border:1px solid #cfe0ee;border-radius:20px;padding:4px 11px;font-size:12px;color:#1f4e79}
+.pick-chip button{border:none;background:none;color:#8b9aab;cursor:pointer;font-size:14px;line-height:1;padding:0 2px}
+.pick-chip button:hover{color:#a33a3a}
+/* 组卷剔题 */
+.q.excluded{opacity:.45}
+.discard-bar{display:flex;gap:8px;margin-top:6px;align-items:center;flex-wrap:wrap}
+.discard-bar label{display:inline-flex;gap:6px;align-items:center;font-size:12px;color:#a33a3a;cursor:pointer}
+.swap-tip{font-size:12px;color:var(--ink2);margin-left:auto}
 
 .edit-panel{border:2px solid var(--brand2);border-radius:12px;padding:16px 18px;background:#fbfdff;margin-bottom:16px;display:none}
 .edit-panel.on{display:block}
@@ -275,6 +287,7 @@ img.q-img{display:block;height:auto;max-width:100%}
   </div>
   <nav class="tabs">
     <button class="tab on" data-view="make">智能组卷</button>
+    <button class="tab" data-view="pick">自助选题</button>
     <button class="tab" data-view="slide">投影讲课</button>
     <button class="tab" data-view="practice">在线刷题</button>
     <button class="tab" data-view="bank">题库管理</button>
@@ -327,9 +340,10 @@ img.q-img{display:block;height:auto;max-width:100%}
 
         <div class="card" style="margin-bottom:14px">
           <button class="btn primary lg" id="btnGen" style="width:100%">🎲 随机生成试卷</button>
-          <div style="display:flex;gap:8px;margin-top:10px;align-items:center;justify-content:space-between">
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
             <button class="btn" id="btnRegen" disabled>换一批</button>
-            <label style="font-size:12px;color:var(--ink2);display:flex;gap:6px;align-items:center;cursor:pointer">
+            <button class="btn" id="btnSwap" disabled>更换勾选题目</button>
+            <label style="font-size:12px;color:var(--ink2);display:flex;gap:6px;align-items:center;cursor:pointer;margin-left:auto">
               <input type="checkbox" id="chkAns"> 预览时显示答案
             </label>
           </div>
@@ -393,6 +407,24 @@ img.q-img{display:block;height:auto;max-width:100%}
       </div>
 
       <div id="qList"></div>
+    </div>
+  </div>
+
+  <!-- ===================== 自助选题 ===================== -->
+  <div class="view" id="view-pick">
+    <div class="card">
+      <div class="card-title">自助选题<span class="hint">勾选题目加入讲课选集；切换到「投影讲课」即可按选集顺序逐题投屏</span></div>
+      <div class="toolbar">
+        <select id="pk-type"><option value="">全部题型</option></select>
+        <select id="pk-level"><option value="">全部难度</option><option value="1">基础</option><option value="2">中档</option><option value="3">拔高</option></select>
+        <select id="pk-src"><option value="">全部来源</option></select>
+        <input type="text" class="grow" id="pk-kw" placeholder="搜索题干 / 知识点关键词">
+        <span class="chip">已选 <b id="pkCount">0</b> 题</span>
+        <button class="btn sm ghost" id="pkClear">清空选集</button>
+        <button class="btn sm primary" id="pkGoSlide">去投影讲课 ▶</button>
+      </div>
+      <div class="chips" id="pkChips"></div>
+      <div id="pickList"></div>
     </div>
   </div>
 
@@ -484,7 +516,7 @@ img.q-img{display:block;height:auto;max-width:100%}
       <h2>使用说明</h2>
       <h3>一、试卷结构与组卷流程</h3>
       <p>卷面只分两大题：一、选择题（1—10 题，共 46 分），二、非选择题（11—15 题，共 54 分）。15 个题位的题型与难度固定：单选 1—4 基础、5—6 中档、7 拔高（每题 4 分）；多选 8 基础、9 中档、10 拔高（每题 6 分）；实验 11 基础、12 拔高；计算 13 基础、14 中档、15 拔高。实验题与计算题的分值可在结构表里直接改写，单选、多选分值固定不可改，改动后选非选择题的分值会自动列在大题标题下。</p>
-      <p>结构表里勾选哪个题位就出哪个题位，取消勾选即不出（题号会自动连续重排）；右侧实时显示总分与题数。点「随机生成试卷」从题库随机抽题，「换一批」重新随机。三个快捷键：完整 15 题卷（100 分）、只考基础卷（1—4、8、9、11、13）、拔高冲刺卷（5—7、10、12、14、15）。</p>
+      <p>结构表里勾选哪个题位就出哪个题位，取消勾选即不出（题号会自动连续重排）；右侧实时显示总分与题数。点「随机生成试卷」从题库随机抽题，「换一批」重新随机。三个快捷键：完整 15 题卷（100 分）、只考基础卷（1—4、8、9、11、13）、拔高冲刺卷（5—7、10、12、14、15）。生成试卷后，可在每题下方勾选「不要此题」，再点「更换勾选题目」，系统按同题型、同难度补入新题，被换下的题不会在同一套卷里再次出现；不勾选则原题保留。</p>
       <h3>二、两个版本</h3>
       <p>「学生卷」只含题目与答题空间；「教师答案卷」在每题下方附答案与解析。两个版本都按 A4 排版，浏览器打印时请在打印设置中选择「A4」「纵向」「边距：默认」，并在「更多设置」里把「页眉页脚」关掉，得到的卷面和校本试卷一致。</p>
       <h3>三、真题题库（原题截图）</h3>
@@ -496,7 +528,8 @@ img.q-img{display:block;height:auto;max-width:100%}
       <p>题库会自动保存在本机浏览器中（localStorage），换电脑或清理浏览器数据前，请先点「导出 JSON」备份。后续把 Word/PDF 试卷解析入库时，可以直接粘贴题目，也可以导入 JSON 批量添加。</p>
       <p>题目字段：题型（单选 / 多选 / 实验 / 计算）、难度（基础 / 中档 / 拔高）、知识点、题干、选项、答案、解析、默认分值。题干支持 <code>&lt;sub&gt;</code> <code>&lt;sup&gt;</code> 表示上下标，例如 <code>v&lt;sub&gt;0&lt;/sub&gt;</code>。</p>
       <h3>五、投影讲课（16:9）</h3>
-      <p>「投影讲课」把当前试卷逐题铺成 16:9 幻灯片，供课堂投屏使用。切到该页签时自动加载最近一次生成的试卷；如果还没有试卷，点画面中间的按钮随机抽一套，或先在「智能组卷」里生成。</p>
+      <p>「投影讲课」把当前试卷逐题铺成 16:9 幻灯片，供课堂投屏使用。若已在「自助选题」里勾选过要讲的题目，投影优先按选集顺序播放；选集为空时回退到最近一次生成的试卷。如果还没有可投影的题目，点画面中间的按钮随机抽一套，或先在「智能组卷」里生成。</p>
+      <p>「自助选题」页签可按题型、难度、来源和关键词检索题库，逐题勾选加入讲课选集（选集保存在本机浏览器）；顶部 chips 显示已选题，可点 × 单独移出，或一键清空。选好后点「去投影讲课」即可上台。</p>
       <p>操作：<b>◀ 上一题 / 下一题 ▶</b> 切题，也可以用键盘 <code>←</code> <code>→</code> 或空格、<code>PageUp</code>/<code>PageDown</code>；<code>A</code> 或「答案」按钮在原题下方展开答案与解析（再按一次收起）；<code>F</code> 或「全屏」进入全屏投屏（<code>Esc</code> 退出）；<code>+</code> / <code>-</code> 缩放题目图片，图片也可双击在原始大小与 1.6 倍之间切换。两个题位之间切换时缩放倍数保持不变。</p>
       <p>进入全屏后，画面底部会浮出一条控制条：<b>上一题 / 下一题 / 显示答案 / 放大 / 缩小 / 退出全屏</b>，都能直接用鼠标或翻页笔点击，不必记快捷键；题号显示在控制条中间，随时知道讲到第几题。</p>
       <p>左上角的下拉框可以直接跳转到任意一题；右下角显示「当前题 / 总题数」，底部细蓝条是进度。字号随投影窗口自动缩放，题目截图按高度自适应，不需要手动排版。</p>
@@ -1722,6 +1755,14 @@ var paperMode = 'student';
 var showAns = false;
 var editingId = null;
 var activeSrc = {};
+
+/* 自助选题：讲课选集（持久化在本机） */
+var PICK_KEY = 'lps_phys_pick_v1';
+function loadPick(){ try{ var a = JSON.parse(localStorage.getItem(PICK_KEY)||'[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+var pickIds = loadPick();
+function savePick(){ try{ localStorage.setItem(PICK_KEY, JSON.stringify(pickIds)); }catch(e){} }
+function inPick(id){ return pickIds.indexOf(id) >= 0; }
+function togglePick(id){ var i = pickIds.indexOf(id); if(i >= 0) pickIds.splice(i,1); else pickIds.push(id); savePick(); }
 function srcOn(s){ s = s || '示例'; return activeSrc[s] !== false; }
 function sourceList(){
   var out = [];
@@ -1803,13 +1844,16 @@ function save(){
 
 /* ================= 视图切换 ================= */
 var TABS = document.querySelectorAll('.tab');
+function switchView(v){
+  TABS.forEach(function(x){ x.classList.toggle('on', x.dataset.view === v); });
+  document.querySelectorAll('.view').forEach(function(x){ x.classList.remove('on'); });
+  $('view-' + v).classList.add('on');
+  if(v === 'slide') slideOpen();
+  if(v === 'practice'){ pFillFilters(); pStats(); }
+  if(v === 'pick') renderPickList();
+}
 TABS.forEach(function(t){
-  t.addEventListener('click', function(){
-    TABS.forEach(function(x){ x.classList.remove('on'); });
-    t.classList.add('on');
-    document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('on'); });
-    $('view-' + t.dataset.view).classList.add('on');
-  });
+  t.addEventListener('click', function(){ switchView(t.dataset.view); });
 });
 
 /* ================= 配比表 ================= */
@@ -1921,7 +1965,7 @@ function generate(){
       if(!got){ shortage.push(sl.no + ' 题（' + TYPE_SHORT[sl.t] + '·' + LEVEL_NAME[sl.l] + '）题库无可用题'); return; }
       used.push(got.id);
       no++;
-      items.push({no:no, q:got, score:sc});
+      items.push({no:no, q:got, score:sc, slot:{t:sl.t, l:sl.l, no:sl.no}, excluded:false});
       totalScore += sc;
       totalCount++;
     });
@@ -1930,13 +1974,54 @@ function generate(){
 
   if(!totalCount){ alert('请至少勾选一个题位。'); return; }
 
-  paper = {sections:sections, totalScore:totalScore, totalCount:totalCount, shortage:shortage};
+  paper = {sections:sections, totalScore:totalScore, totalCount:totalCount, shortage:shortage, skipIds:[]};
   paperMode = 'student';
   showAns = false;
   $('chkAns').checked = false;
   $('btnRegen').disabled = false;
+  $('btnSwap').disabled = false;
   renderPaper();
   document.querySelector('.col-paper').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+/* 剔题换题：把勾选「不要此题」的题，按同题型同难度换一道新题 */
+function renumberPaper(){
+  var no = 0, score = 0, count = 0;
+  paper.sections.forEach(function(sec){
+    sec.items.forEach(function(it){ no++; it.no = no; score += it.score; count++; });
+  });
+  paper.totalScore = score; paper.totalCount = count;
+}
+function swapDiscarded(){
+  if(!paper){ alert('请先生成一份试卷。'); return; }
+  var kept = [];
+  paper.sections.forEach(function(sec){ sec.items.forEach(function(it){ if(!it.excluded) kept.push(it.q.id); }); });
+  var swapped = 0, lacked = [];
+  paper.sections.forEach(function(sec){
+    sec.items.forEach(function(it){
+      if(!it.excluded) return;
+      var slot = it.slot || {t:it.q.type, l:it.q.level};
+      var pool = bank.filter(function(q){
+        return q.type === slot.t && q.level === slot.l && srcOn(q.source)
+          && kept.indexOf(q.id) < 0 && paper.skipIds.indexOf(q.id) < 0;
+      });
+      var got = shuffle(pool)[0];
+      if(got){
+        paper.skipIds.push(it.q.id);
+        it.q = got;
+        it.excluded = false;
+        kept.push(got.id);
+        swapped++;
+      }else{
+        lacked.push('第 ' + it.no + ' 题（' + TYPE_SHORT[slot.t] + '·' + LEVEL_NAME[slot.l] + '）同档已无可换题');
+        it.excluded = false;
+      }
+    });
+  });
+  renumberPaper();
+  paper.shortage = lacked;
+  renderPaper();
+  if(!swapped) alert('同档位没有可更换的新题，已保留原题。');
 }
 
 /* ================= 渲染试卷 ================= */
@@ -2013,7 +2098,7 @@ function renderPaper(){
     var lastNo = items[items.length - 1].it.no;
     items.forEach(function(o){
       var it = o.it, q = it.q, type = o.type;
-      h += '<div class="q">';
+      h += '<div class="q' + (it.excluded ? ' excluded' : '') + '">';
       if(q.img){
         h += '<div class="q imgq"><span class="q-no">' + it.no + '．</span>' + ptsTag(type, it.score, true) + '<img class="q-img" src="' + imgURL(q.img) + '" data-rel="' + q.img + '" loading="eager" style="width:' + imgWmm(q) + 'mm" alt="［图片未加载：' + q.img + '］" onerror="imgFallback(this)"></div>';
       }else{
@@ -2045,6 +2130,7 @@ function renderPaper(){
         if(q.analysis) h += '<div class="ana"><b>【解析】</b>' + q.analysis + '</div>';
         h += '</div>';
       }
+      h += '<div class="discard-bar no-print"><label><input type="checkbox" data-discard="' + q.id + '"' + (it.excluded ? ' checked' : '') + '> 不要此题，点「更换勾选题目」换新题</label></div>';
       h += '</div>';
     });
     h += '</div>';
@@ -2071,6 +2157,15 @@ function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,
 /* ================= 事件 ================= */
 $('btnGen').addEventListener('click', generate);
 $('btnRegen').addEventListener('click', generate);
+$('btnSwap').addEventListener('click', swapDiscarded);
+$('paper').addEventListener('change', function(e){
+  var cb = e.target.closest('input[data-discard]'); if(!cb || !paper) return;
+  var id = cb.dataset.discard;
+  paper.sections.forEach(function(sec){
+    sec.items.forEach(function(it){ if(it.q.id === id) it.excluded = cb.checked; });
+  });
+  renderPaper();
+});
 $('chkAns').addEventListener('change', function(e){ showAns = e.target.checked; renderPaper(); });
 $('btnModeStudent').addEventListener('click', function(){ paperMode='student'; showAns=false; $('chkAns').checked=false; renderPaper(); });
 $('btnModeTeacher').addEventListener('click', function(){ paperMode='teacher'; renderPaper(); });
@@ -2087,11 +2182,13 @@ $('btnPrint').addEventListener('click', function(){
 
 /* ================= 题库管理 ================= */
 function typeFilterOptions(){
-  var s = $('f-type');
-  TYPES.forEach(function(t){
-    var o = document.createElement('option');
-    o.value = t.k; o.textContent = t.name;
-    s.appendChild(o);
+  ['f-type','pk-type'].forEach(function(id){
+    var s = $(id); if(!s) return;
+    TYPES.forEach(function(t){
+      var o = document.createElement('option');
+      o.value = t.k; o.textContent = t.name;
+      s.appendChild(o);
+    });
   });
 }
 typeFilterOptions();
@@ -2168,6 +2265,80 @@ $('qList').addEventListener('click', function(e){
 });
 ['f-type','f-level'].forEach(function(id){ $(id).addEventListener('change', renderList); });
 $('f-kw').addEventListener('input', renderList);
+
+/* ================= 自助选题 ================= */
+function pickFiltered(){
+  var ft = $('pk-type').value, fl = $('pk-level').value, kw = $('pk-kw').value.trim();
+  var fs = $('pk-src') ? $('pk-src').value : '';
+  return bank.filter(function(q){
+    if(ft && q.type !== ft) return false;
+    if(fl && String(q.level) !== fl) return false;
+    if(fs && (q.source || '示例') !== fs) return false;
+    if(kw){
+      var s = plain(q.stem) + ' ' + (q.topic || '') + ' ' + plain(q.answer) + ' ' + (q.source || '');
+      if(s.indexOf(kw) < 0) return false;
+    }
+    return true;
+  });
+}
+function renderPickList(){
+  var list = pickFiltered();
+  var box = $('pickList');
+  if(!list.length){
+    box.innerHTML = '<div style="padding:30px;text-align:center;color:#98a7b6">没有符合条件的题目</div>';
+  }else{
+    var h = '';
+    list.forEach(function(q, i){
+      var on = inPick(q.id);
+      h += '<div class="q-row' + (on ? ' picked' : '') + '">';
+      h += '<div class="meta"><span class="idx">#' + (i + 1) + '</span>';
+      h += '<span class="badge b-' + q.type + '">' + TYPE_NAME[q.type] + '</span>';
+      h += '<span class="badge l-' + (q.level === 1 ? 'easy' : q.level === 2 ? 'mid' : 'hard') + '">' + LEVEL_NAME[q.level] + '</span>';
+      if(q.topic) h += '<span style="font-size:12px;color:#8b9aab">' + esc(q.topic) + '</span>';
+      if(q.source && q.source !== '示例') h += '<span class="badge" style="background:#f2f6ff;color:#2c5282;border-color:#d7e3f5">' + esc(q.source) + '</span>';
+      h += '</div>';
+      if(q.img){
+        h += '<div class="txt"><img loading="lazy" src="' + imgURL(q.img) + '" data-rel="' + q.img + '" onerror="imgFallback(this)" style="max-width:340px;max-height:150px;border:1px solid #e3e9f0;border-radius:4px">' +
+             '<span style="font-size:12px;color:#8b9aab;margin-left:8px">［原题截图］' + (q.source || '') + '</span></div>';
+      }else{
+        h += '<div class="txt">' + (q.stem || '') + '</div>';
+      }
+      if(q.options && q.options.length){
+        h += '<div class="ops">' + q.options.map(function(o, oi){ return String.fromCharCode(65 + oi) + '．' + plain(o); }).join('　') + '</div>';
+      }
+      h += '<div class="pick-acts"><label><input type="checkbox" data-pick="' + q.id + '"' + (on ? ' checked' : '') + '> ' + (on ? '已加入选集' : '加入讲课选集') + '</label></div>';
+      h += '</div>';
+    });
+    box.innerHTML = h;
+  }
+  renderPickChips();
+}
+function renderPickChips(){
+  $('pkCount').textContent = pickIds.length;
+  var box = $('pkChips');
+  if(!pickIds.length){ box.innerHTML = ''; return; }
+  box.innerHTML = pickIds.map(function(id, i){
+    var q = bank.filter(function(x){ return x.id === id; })[0];
+    if(!q) return '';
+    var label = '第' + (i + 1) + '题 ' + (TYPE_SHORT[q.type] || '') + (q.topic ? '·' + q.topic : '') + (q.source && q.source !== '示例' ? '·' + q.source : '');
+    return '<span class="pick-chip">' + esc(label) + '<button data-unpick="' + q.id + '" title="移出选集">×</button></span>';
+  }).join('');
+}
+$('pickList').addEventListener('change', function(e){
+  var cb = e.target.closest('input[data-pick]'); if(!cb) return;
+  togglePick(cb.dataset.pick); renderPickList();
+});
+$('pkChips').addEventListener('click', function(e){
+  var b = e.target.closest('button[data-unpick]'); if(!b) return;
+  togglePick(b.dataset.unpick); renderPickList();
+});
+['pk-type','pk-level','pk-src'].forEach(function(id){ $(id).addEventListener('change', renderPickList); });
+$('pk-kw').addEventListener('input', renderPickList);
+$('pkClear').addEventListener('click', function(){
+  if(!pickIds.length) return;
+  if(confirm('清空讲课选集吗？')){ pickIds = []; savePick(); renderPickList(); }
+});
+$('pkGoSlide').addEventListener('click', function(){ switchView('slide'); });
 
 function openEditor(id){
   editingId = id;
@@ -2297,6 +2468,12 @@ function buildSrcFilter(){
     sel.innerHTML = '<option value="">全部来源</option>' + list.map(function(s){ return '<option value="' + s + '">' + s + '</option>'; }).join('');
     sel.value = cur;
   }
+  var pksel = $('pk-src');
+  if(pksel){
+    var pkcur = pksel.value;
+    pksel.innerHTML = '<option value="">全部来源</option>' + list.map(function(s){ return '<option value="' + s + '">' + s + '</option>'; }).join('');
+    pksel.value = pkcur;
+  }
 }
 buildSrcFilter();
 $('f-src').addEventListener('change', renderList);
@@ -2316,12 +2493,26 @@ function deckFromPaper(){
   return sDeck.length > 0;
 }
 
+function deckFromPick(){
+  sDeck = [];
+  pickIds.forEach(function(id){
+    var q = bank.filter(function(x){ return x.id === id; })[0];
+    if(q) sDeck.push({no: sDeck.length + 1, q: q, type: q.type, score: fixScore(q.type), fromPick: true});
+  });
+  sIdx = 0;
+  return sDeck.length > 0;
+}
+
 function slideBlank(){
   $('stage').innerHTML =
     '<div class="s-none"><div>还没有可投影的题目</div>' +
-    '<div style="font-size:1.5cqw;color:#7d90a7">先在「智能组卷」里生成一套试卷，或点下面的按钮直接抽一套</div>' +
-    '<button class="nbtn" id="sMake">随机抽一套试卷来投影</button></div>';
+    '<div style="font-size:1.5cqw;color:#7d90a7">可在「自助选题」里勾选要讲的题目，或在「智能组卷」生成一套试卷</div>' +
+    '<div style="display:flex;gap:1.4cqw">' +
+      '<button class="nbtn" id="sPickGo">去自助选题</button>' +
+      '<button class="nbtn" id="sMake">随机抽一套试卷</button>' +
+    '</div></div>';
   $('sMake').addEventListener('click', function(){ generate(); if(deckFromPaper()) renderSlide(); });
+  var pg = $('sPickGo'); if(pg) pg.addEventListener('click', function(){ switchView('pick'); });
   $('sPos').textContent = '0 / 0';
   var sel = $('sPick'); if(sel) sel.innerHTML = '<option>（无题目）</option>';
 }
@@ -2338,6 +2529,7 @@ function renderSlide(){
   h += '<span class="s-meta">' + (TYPE_SHORT[s.type] || '') + ' · ' + (LEVEL_NAME[q.level] || '') +
        (s.type === 'single' || s.type === 'multi' ? ' · ' + fmt(s.score) + ' 分' : (s.score ? ' · ' + fmt(s.score) + ' 分' : '')) + '</span>';
   h += '<div class="s-tags">';
+  if(s.fromPick) h += '<span class="s-tag" style="background:#eaf3ec;color:#2f6b45">讲课选集</span>';
   if(q.topic) h += '<span class="s-tag">' + esc(q.topic) + '</span>';
   if(q.source) h += '<span class="s-tag">' + esc(q.source) + '</span>';
   h += '</div></div>';
@@ -2403,7 +2595,8 @@ function slidePickList(){
 }
 
 function slideOpen(){
-  if(!sDeck.length && !deckFromPaper()){ slideBlank(); return; }
+  if(pickIds.length){ deckFromPick(); }
+  else if(!deckFromPaper()){ slideBlank(); return; }
   slidePickList();
   renderSlide();
 }
