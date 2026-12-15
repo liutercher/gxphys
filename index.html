@@ -351,6 +351,9 @@ img.q-img{display:block;height:auto;max-width:100%}
             <button class="btn" id="btnModeStudent" style="flex:1">学生卷</button>
             <button class="btn" id="btnModeTeacher" style="flex:1">教师答案卷</button>
           </div>
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button class="btn primary lg" id="goSlideFromPaper" disabled style="flex:1">去投影讲课 ▶</button>
+          </div>
         </div>
       </div>
 
@@ -528,7 +531,7 @@ img.q-img{display:block;height:auto;max-width:100%}
       <p>题库会自动保存在本机浏览器中（localStorage），换电脑或清理浏览器数据前，请先点「导出 JSON」备份。后续把 Word/PDF 试卷解析入库时，可以直接粘贴题目，也可以导入 JSON 批量添加。</p>
       <p>题目字段：题型（单选 / 多选 / 实验 / 计算）、难度（基础 / 中档 / 拔高）、知识点、题干、选项、答案、解析、默认分值。题干支持 <code>&lt;sub&gt;</code> <code>&lt;sup&gt;</code> 表示上下标，例如 <code>v&lt;sub&gt;0&lt;/sub&gt;</code>。</p>
       <h3>五、投影讲课（16:9）</h3>
-      <p>「投影讲课」把当前试卷逐题铺成 16:9 幻灯片，供课堂投屏使用。若已在「自助选题」里勾选过要讲的题目，投影优先按选集顺序播放；选集为空时回退到最近一次生成的试卷。如果还没有可投影的题目，点画面中间的按钮随机抽一套，或先在「智能组卷」里生成。</p>
+      <p>「投影讲课」把当前试卷逐题铺成 16:9 幻灯片，供课堂投屏使用。若已在「自助选题」里勾选过要讲的题目，投影优先按选集顺序播放；选集为空时回退到最近一次生成的试卷。在「智能组卷」生成试卷后，点操作区的「去投影讲课 ▶」即可把这套试卷直接送上屏幕；如果还没有可投影的题目，点画面中间的按钮随机抽一套。</p>
       <p>「自助选题」页签可按题型、难度、来源和关键词检索题库，逐题勾选加入讲课选集（选集保存在本机浏览器）；顶部 chips 显示已选题，可点 × 单独移出，或一键清空。选好后点「去投影讲课」即可上台。</p>
       <p>操作：<b>◀ 上一题 / 下一题 ▶</b> 切题，也可以用键盘 <code>←</code> <code>→</code> 或空格、<code>PageUp</code>/<code>PageDown</code>；<code>A</code> 或「答案」按钮在原题下方展开答案与解析（再按一次收起）；<code>F</code> 或「全屏」进入全屏投屏（<code>Esc</code> 退出）；<code>+</code> / <code>-</code> 缩放题目图片，图片也可双击在原始大小与 1.6 倍之间切换。两个题位之间切换时缩放倍数保持不变。</p>
       <p>进入全屏后，画面底部会浮出一条控制条：<b>上一题 / 下一题 / 显示答案 / 放大 / 缩小 / 退出全屏</b>，都能直接用鼠标或翻页笔点击，不必记快捷键；题号显示在控制条中间，随时知道讲到第几题。</p>
@@ -1981,6 +1984,7 @@ function generate(){
   $('chkAns').checked = false;
   $('btnRegen').disabled = false;
   $('btnSwap').disabled = false;
+  $('goSlideFromPaper').disabled = false;
   renderPaper();
   document.querySelector('.col-paper').scrollIntoView({behavior:'smooth', block:'start'});
 }
@@ -2159,6 +2163,10 @@ function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,
 $('btnGen').addEventListener('click', generate);
 $('btnRegen').addEventListener('click', generate);
 $('btnSwap').addEventListener('click', swapDiscarded);
+$('goSlideFromPaper').addEventListener('click', function(){
+  if(!paper || !paper.sections || !paper.sections.length){ alert('请先生成一份试卷。'); return; }
+  if(deckFromPaper()){ sForcePaper = true; switchView('slide'); }
+});
 $('paper').addEventListener('change', function(e){
   var cb = e.target.closest('input[data-discard]'); if(!cb || !paper) return;
   var id = cb.dataset.discard;
@@ -2480,7 +2488,7 @@ buildSrcFilter();
 $('f-src').addEventListener('change', renderList);
 
 /* ================= 投影讲课（16:9 幻灯片） ================= */
-var sDeck = [], sIdx = 0, sAnsOn = false, sZoom = 1;
+var sDeck = [], sIdx = 0, sAnsOn = false, sZoom = 1, sForcePaper = false;
 
 function deckFromPaper(){
   sDeck = [];
@@ -2596,6 +2604,10 @@ function slidePickList(){
 }
 
 function slideOpen(){
+  if(sForcePaper){
+    sForcePaper = false;
+    if(deckFromPaper()){ slidePickList(); renderSlide(); return; }
+  }
   if(pickIds.length){ deckFromPick(); }
   else if(!deckFromPaper()){ slideBlank(); return; }
   slidePickList();
